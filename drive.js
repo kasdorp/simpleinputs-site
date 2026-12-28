@@ -488,7 +488,6 @@
   function paint(colour) {
     lineColour = colour;
     root.style.setProperty("--line", colour);
-    for (const el of $$(".strokes path")) el.setAttribute("fill", window.Scene.shade(hex(colour), +el.dataset.at));
     scene?.setLine(hex(colour)); garage?.paint(colour);
     $$(".swatches button").forEach((el) => el.setAttribute("aria-pressed", el.value === colour));
     stale = true;
