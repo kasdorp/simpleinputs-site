@@ -126,6 +126,8 @@
 
   // ---------- The stop ----------
 
+  const BIGGEST = 140; // per cent
+
   function open({ wide, still }) {
     const hud = $("#hud"), stop = hud.parentElement, tune = $("#tune");
     let lang = "ru", chosen = null;
@@ -218,7 +220,7 @@
           parts.push(row(text, group(o.kind === "paint" ? "paints" : "picks", text, buttons)));
         }
       }
-      parts.push(slide(say.size, 60, 140, w.size, "%", (v) => { w.size = v; dress(w); }));
+      parts.push(slide(say.size, 60, BIGGEST, w.size, "%", (v) => { w.size = v; dress(w); }));
       if (w.about.back) parts.push(slide(say.back, 0, 100, w.back, "%", (v) => { w.back = v; dress(w); }));
       // What was pressed is pressed still: the panel is made anew with every choice.
       const at = tune.contains(document.activeElement) ? $$("button, input", tune).indexOf(document.activeElement) : -1;
@@ -227,10 +229,16 @@
       if (at >= 0) $$("button, input", tune)[at]?.focus({ preventScroll: true });
     }
 
-    /** The settings stand beside their widget, on the side that has room. */
+    /**
+     * The settings stand beside their widget, on the side that has room. They keep room for its biggest size: a panel
+     * that made way for the growing widget would pull the slider from under the hand and send the size back and forth.
+     */
     function place() {
       if (!chosen || !wide()) { tune.style.cssText = ""; return; }
+      const size = chosen.el.style.getPropertyValue("--s");
+      chosen.el.style.setProperty("--s", BIGGEST / 100);
       const box = stop.getBoundingClientRect(), r = chosen.el.getBoundingClientRect(), edge = 16, top = 76;
+      chosen.el.style.setProperty("--s", size);
       const w = tune.offsetWidth, h = tune.offsetHeight, right = r.right - box.left + 12, left = r.left - box.left - 12 - w;
       const x = right + w <= box.width - edge ? right : left >= edge ? left : clamp(r.left - box.left, edge, box.width - w - edge);
       const beside = right + w <= box.width - edge || left >= edge;
