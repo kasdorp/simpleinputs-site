@@ -43,6 +43,7 @@
   --r-in: 3px;
   --go: cubic-bezier(0.2, 0.8, 0.2, 1);
   --bar: 80px;
+  --hang: 0px; /* how far the winter lights hang below the bar */
   --quick: 0.14s var(--go);
   --slow: 0.24s var(--go);
 }
@@ -69,10 +70,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 
 /* The mark and the name on the left, the page's parts in the middle, a row of equal keys on the right. */
 .bar { position: fixed; inset: 0 0 auto; z-index: 5; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px; height: var(--bar); padding: 0 var(--edge); background: rgba(8, 10, 14, 0.94); border-bottom: 1px solid var(--hair); }
-/* Three slanting bars in the corner, in the colour of the chosen car. */
-.strokes { position: absolute; left: 0; top: 0; height: 100%; fill: var(--line); pointer-events: none; }
-@media (min-width: 761px) { .brand { margin-left: calc(var(--bar) * 1.24 + 20px - var(--edge)); } }
-@media (max-width: 760px) { .strokes { display: none; } }
+/* Three slanting bars cut the corner of the screen, in the colour of the chosen car. */
+.strokes { position: absolute; left: 0; top: 0; height: calc(var(--bar) * 0.875); fill: var(--line); pointer-events: none; }
+@media (max-width: 1000px) { .strokes { height: 38px; } }
 .brand { position: relative; display: flex; align-items: center; gap: 14px; justify-self: start; text-decoration: none; }
 .brand img { border-radius: 9px; }
 .name { font: italic 700 27px/1 "Quantico", var(--face); letter-spacing: 0.01em; }
@@ -195,7 +195,7 @@ h3 { font-size: 17px; font-weight: 700; }
 
 .overlays .copy { position: absolute; left: var(--edge); top: 112px; width: min(34vw, 520px); }
 .overlays .copy p { margin-top: 16px; text-wrap: balance; }
-#hud { position: absolute; inset: 88px var(--edge) 92px; }
+#hud { position: absolute; inset: calc(88px + var(--hang)) var(--edge) 92px; }
 #hud > * { position: absolute; width: calc(var(--w, 1) * var(--s, 1) * var(--k, 1) * 1px); border-radius: 8px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
 #hud > canvas { height: calc(var(--h, 1) * var(--s, 1) * var(--k, 1) * 1px); }
 #hud img { display: block; width: 100%; height: auto; pointer-events: none; }
@@ -477,7 +477,7 @@ html.inside { overflow-y: scroll; }
 @media (max-width: 1240px) { .inside #stage { display: none; } #profile { background: none; } }
 @media (max-width: 860px) {
   #profile { display: block; padding-top: calc(var(--bar) + 8px); }
-  .tabs { top: var(--bar); z-index: 1; display: flex; margin: 0 calc(-1 * var(--edge)) 28px; padding: 8px var(--edge); overflow-x: auto; background: var(--night); scrollbar-width: none; }
+  .tabs { top: var(--bar); z-index: 1; display: flex; margin: 0 calc(-1 * var(--edge)) 28px; padding: calc(8px + var(--hang)) var(--edge) 8px; overflow-x: auto; background: var(--night); scrollbar-width: none; }
   .tabs .out { margin: 0; }
 }
 @media (max-width: 600px) {
@@ -524,7 +524,7 @@ html.inside { overflow-y: scroll; }
   :root { --bar: 64px; }
   .key { height: 40px; } .key.square { width: 40px; }
   .brand img { width: 36px; height: 36px; }
-  #hud { top: 72px; }
+  #hud { top: calc(72px + var(--hang)); }
   .features .copy { top: 84px; }
   .why { gap: 12px 28px; margin-top: 16px; } .why h3 { font-size: 17px; }
   .held .why p { margin-top: 2px; font-size: 15px; }
@@ -581,7 +581,7 @@ html.inside { overflow-y: scroll; }
   h1 { font-size: clamp(34px, 10vw, 84px); }
   .hero .held .lead { margin-top: 16px; font-size: 17px; }
   .act { margin-top: 20px; gap: 16px; }
-  .mine { left: auto; right: var(--edge); top: 76px; bottom: auto; } .mine .swatches { display: none; }
+  .mine { left: auto; right: var(--edge); top: calc(76px + var(--hang)); bottom: auto; } .mine .swatches { display: none; }
   #change { min-height: 44px; padding: 0 14px; background: rgba(38, 43, 52, 0.94); }
   .garage-head { top: 80px; } .garage-head p { display: block; margin-top: 4px; } .garage-head span { display: block; }
   .board { left: 12px; right: 12px; bottom: 12px; padding: 12px; }
@@ -589,7 +589,7 @@ html.inside { overflow-y: scroll; }
   .cars button { flex-basis: 108px; }
   .gantry { bottom: 24px; }
   .overlays .held::before { content: ""; position: absolute; inset: 0 0 auto; height: 260px; background: linear-gradient(rgba(6, 8, 12, 0.92) 55%, transparent); }
-  .overlays .copy { top: 76px; width: auto; right: var(--edge); }
+  .overlays .copy { top: calc(76px + var(--hang)); width: auto; right: var(--edge); }
   .overlays .copy p { margin-top: 8px; }
   #hud { inset: 220px 16px 152px; }
   #hud > * { --k: 0.8; max-width: 100%; }
@@ -678,16 +678,24 @@ html.inside { overflow-y: scroll; }
   .winter .finish .held::before { inset: 0; background: radial-gradient(44% 34% at 12% 14%, rgba(6, 8, 12, 0.8) 30%, transparent), linear-gradient(transparent 30%, var(--night) 86%); }
 }
 /* The plans come as three cards for the season: snow falls inside each, and a fir stands in the corner. */
+/* A string of lights hangs from the bar; every other lamp takes its turn. */
+.garland { display: none; }
+.winter .garland { display: block; position: absolute; inset: calc(100% - 1px) 0 auto; height: 30px; pointer-events: none; }
+.garland, .garland::before, .garland::after { background: url(img/winter/string.svg?v=1) 0 0 / calc(var(--bar) * 3.9) calc(var(--bar) * 0.375) repeat-x; }
+.garland::before, .garland::after { content: ""; position: absolute; inset: 0; background-image: url(img/winter/lights-1.svg?v=1); animation: take-turns 2.8s var(--go) infinite alternate; }
+.garland::after { background-image: url(img/winter/lights-2.svg?v=1); animation-delay: -2.8s; }
+.still .garland::before, .still .garland::after { animation: none; }
 /* A small fir with its lights beside the name; the lights take turns. */
 .fir-small { display: none; }
-.winter .fir-small { display: block; flex: none; width: 34px; height: 42px; margin: -6px 0 0 -4px; overflow: visible; }
+.winter .fir-small { display: block; flex: none; width: 26px; height: 32px; margin: -5px 0 0 -5px; overflow: visible; }
 .fir-small .wire { fill: none; stroke: #0b2f20; stroke-width: 0.8; }
 .fir-small .lit { fill: #ffd27a; stroke: rgba(255, 200, 100, 0.28); stroke-width: 2; animation: take-turns 2.8s var(--go) infinite alternate; }
 .fir-small .other { fill: #7cc4ff; stroke: rgba(110, 185, 255, 0.28); animation-delay: -2.8s; }
 @keyframes take-turns { from, 25% { opacity: 1; } 75%, to { opacity: 0.35; } }
 .still .fir-small .lit { animation: none; }
-@media (max-width: 900px) { .winter .fir-small { width: 28px; height: 35px; } }
+@media (max-width: 900px) { .winter .fir-small { width: 23px; height: 28px; } }
 @media (max-width: 380px), (min-width: 601px) and (max-width: 720px) { .winter .fir-small { display: none; } }
+.winter { --hang: calc(var(--bar) * 0.17); }
 .winter .plans { gap: 0 16px; background: none; border-radius: 0; overflow: visible; }
 .winter .plans article { position: relative; padding-bottom: 40px; border-radius: var(--r-panel); overflow: clip; background: linear-gradient(#0e131b, #182131); box-shadow: inset 0 0 0 1px var(--hair); }
 .winter .plans .pro { background: linear-gradient(#141b27, #22304a); }
