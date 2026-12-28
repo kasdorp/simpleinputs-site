@@ -494,7 +494,9 @@
   }
   function colours() {
     // The same choice stands in the garage.
-    $("#garage .board-top").insertBefore($(".swatches").cloneNode(true), $("#garage .done"));
+    const same = $("#palette").cloneNode(true);
+    same.removeAttribute("id"); same.classList.remove("sheet"); same.hidden = false;
+    $("#garage .board-top").insertBefore(same, $("#garage .done"));
     for (const button of $$(".swatches button")) button.addEventListener("click", () => { paint(button.value); keep("line", button.value); });
     if (kept("line") in window.Garage.SHEETS) paint(kept("line"));
   }
@@ -508,11 +510,11 @@
     motionWords();
   }
 
-  /** A sheet under a button of the bar: it goes away when anything in it or beside it is pressed. */
-  function sheet(button, panel) {
+  /** A sheet by its button: it goes away when anything beside it is pressed, and unless it stays, when anything in it is. */
+  function sheet(button, panel, stays) {
     const open = (on) => { panel.hidden = !on; button.setAttribute("aria-expanded", on); };
     button.addEventListener("click", () => open(panel.hidden));
-    panel.addEventListener("click", () => open(false));
+    if (!stays) panel.addEventListener("click", () => open(false));
     addEventListener("pointerdown", (e) => { if (!panel.hidden && !button.parentElement.contains(e.target)) open(false); });
     addEventListener("keydown", (e) => { if (e.key === "Escape" && !panel.hidden) { open(false); button.focus(); } });
   }
@@ -532,7 +534,7 @@
     measure();
     drawMap(); setup(); colours();
     setLang(asked.get("lang") || kept("lang") || (navigator.language.startsWith("ru") ? "ru" : navigator.languages?.some((l) => /^(ru|uk|be|kk)/.test(l)) ? "ru" : "en"));
-    sheet($("#lang"), $("#langs")); sheet($("#more"), $("#menu"));
+    sheet($("#lang"), $("#langs")); sheet($("#more"), $("#menu")); sheet($("#colors"), $("#palette"), true);
     $$("#langs button, #menu .other").forEach((el) => el.addEventListener("click", () => { setLang(el.value); keep("lang", lang); measure(); }));
     motionButtons.forEach((el) => el.addEventListener("click", () => { setMotion(!moving); keep("motion", moving ? 1 : 0); }));
     $$("[data-go]").forEach((el) => el.addEventListener("click", (e) => { e.preventDefault(); drive(+el.dataset.go); }));
