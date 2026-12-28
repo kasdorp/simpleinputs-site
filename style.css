@@ -685,6 +685,11 @@ html.inside { overflow-y: scroll; }
 .garland::before, .garland::after { content: ""; position: absolute; inset: 0; background-image: url(img/winter/lights-1.svg?v=1); animation: take-turns 2.8s var(--go) infinite alternate; }
 .garland::after { background-image: url(img/winter/lights-2.svg?v=1); animation-delay: -2.8s; }
 .still .garland::before, .still .garland::after { animation: none; }
+/* Snow lies on the buttons that can be pressed. */
+.winter :is(.button, .key):not(:disabled) { position: relative; }
+.winter :is(.button, .key):not(:disabled)::after { content: ""; position: absolute; inset: -5px 3px auto; height: 12px; border-radius: 7px 7px 5px 5px; background: url(img/winter/snow.svg?v=1) 0 0 / 64px 12px repeat-x; pointer-events: none; }
+.winter .button:not(.small, :disabled)::after { top: -6px; height: 15px; background-size: 80px 15px; }
+.winter #account .button.wide { margin-top: 6px; }
 /* A small fir with its lights beside the name; the lights take turns. */
 .fir-small { display: none; }
 .winter .fir-small { display: block; flex: none; width: 26px; height: 32px; margin: -5px 0 0 -5px; overflow: visible; }
