@@ -994,5 +994,5 @@
     };
   }
 
-  window.Scene = { open, road, clamp, mix, mix3, smooth, add, sub, unit };
+  window.Scene = { open, road, shade: (line, at) => `rgb(${shade(dressFor(rgb(line)), at).map(Math.round)})`, clamp, mix, mix3, smooth, add, sub, unit };
 })();
