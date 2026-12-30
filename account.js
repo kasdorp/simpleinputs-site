@@ -6,7 +6,7 @@
   "use strict";
 
   const here = location.hostname, API = here === "localhost" || here === "127.0.0.1" ? `http://${here}:8091` : "https://api.simpleinputs.app";
-  const RESEND = 30;
+  const RESEND = 30, PATIENCE = 12000;
   const $ = (q, from = document) => from.querySelector(q);
 
   const SAY = {
@@ -16,12 +16,15 @@
       code: "Код из письма", sent: (to) => `Отправлен на ${to}. Действует 10 минут. Если письма нет, загляните в спам.`,
       again: "Отправить ещё раз", againIn: (s) => `Отправить ещё раз через ${s} с`, other: "Другая почта",
       nickname: "Придумайте ник", nicknameHint: "От 3 до 24 символов: буквы, цифры, пробелы, точки, дефисы и подчёркивания. Его увидят другие пилоты.", create: "Создать аккаунт",
+      sending: "Отправляем…", checking: "Проверяем…",
       totp: "Код из Google Authenticator", totpHint: "Телефона нет под рукой? Введите один из резервных кодов.",
       problems: {
         bad_email: "Это не похоже на адрес почты.", bad_nickname: "В нике от 3 до 24 символов: буквы, цифры, пробелы, точки, дефисы и подчёркивания.", nickname_taken: "Этот ник занят.", email_taken: "Аккаунт с этой почтой уже есть.",
         wrong_code: "Неверный код.", code_expired: "Этот код больше не действует. Запросите новый.", wrong_totp: "Код не подошёл. Дождитесь следующего в приложении и попробуйте ещё раз.",
         mail_failed: "Не удалось отправить письмо. Попробуйте позже.", disabled: "Этот аккаунт отключён. Напишите создателю SimpleInputs.", rate_limited: "Слишком много попыток. Подождите несколько минут и попробуйте снова.",
         bad_image: "Не удалось прочитать картинку. Подходят PNG, JPG, WebP, GIF и BMP.", too_large: "Картинка больше 5 МБ.",
+        slow: "Сервер не ответил вовремя. Попробуйте ещё раз или другую сеть.",
+        maybe_sent: "Сервер не ответил, но письмо могло уйти. Проверьте почту и спам: если код пришёл, введите его.",
         unauthorized: "Вы вышли из аккаунта. Войдите снова.", telegram_off: "Сейчас привязать Telegram не получится. Попробуйте позже.", offline: "Сервер не отвечает. Проверьте подключение и попробуйте позже.",
         other: "Что-то пошло не так. Попробуйте позже.",
       },
@@ -32,12 +35,15 @@
       code: "The code from the e-mail", sent: (to) => `Sent to ${to}. It works for 10 minutes. If it is not there, look in the spam folder.`,
       again: "Send again", againIn: (s) => `Send again in ${s} s`, other: "Another e-mail",
       nickname: "Choose a nickname", nicknameHint: "3 to 24 characters: letters, digits, spaces, dots, dashes and underscores. Other drivers will see it.", create: "Create the account",
+      sending: "Sending…", checking: "Checking…",
       totp: "The code from Google Authenticator", totpHint: "No phone at hand? Enter one of your recovery codes.",
       problems: {
         bad_email: "That does not look like an e-mail address.", bad_nickname: "A nickname has 3 to 24 characters: letters, digits, spaces, dots, dashes and underscores.", nickname_taken: "This nickname is taken.", email_taken: "There is already an account with this e-mail.",
         wrong_code: "The code is wrong.", code_expired: "This code no longer works. Ask for a new one.", wrong_totp: "The code did not fit. Wait for the next one in the app and try again.",
         mail_failed: "The e-mail could not be sent. Try again later.", disabled: "This account is switched off. Write to the creator of SimpleInputs.", rate_limited: "Too many tries. Wait a few minutes and try again.",
         bad_image: "That picture cannot be read. PNG, JPG, WebP, GIF and BMP work.", too_large: "The picture is over 5 MB.",
+        slow: "The server did not answer in time. Try again or use another network.",
+        maybe_sent: "The server did not answer, but the e-mail may have gone. Check your mail and spam: if the code has come, enter it.",
         unauthorized: "You were signed out. Sign in again.", telegram_off: "Telegram cannot be linked right now. Try again later.", offline: "The server is not answering. Check the connection and try again later.",
         other: "Something went wrong. Try again later.",
       },
@@ -49,16 +55,21 @@
   let email = "", code = "", resend = 0, wanted;
   const say = () => SAY[lang];
 
-  /** The answer, or { error } with the server's word for what is wrong. */
+  /**
+   * The answer, or { error } with the server's word for what is wrong. Some
+   * networks let a request out and hold the answer back for good, so the wait
+   * has an end. A picture on its way may take as long as it needs.
+   */
   async function ask(method, path, body) {
+    const wait = new AbortController(), end = body instanceof Blob ? 0 : setTimeout(() => wait.abort(), PATIENCE);
     try {
       const response = await fetch(API + "/api/v1/" + path, {
-        method, credentials: "include", cache: "no-store",
+        method, credentials: "include", cache: "no-store", signal: wait.signal,
         ...(body && (body instanceof Blob ? { body } : { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })),
       });
       const said = response.status === 204 ? {} : await response.json();
       return response.ok ? said : { error: said.error ?? "other" };
-    } catch { return { error: "offline" }; }
+    } catch { return { error: wait.signal.aborted ? "slow" : "offline" }; } finally { clearTimeout(end); }
   }
 
   function mark(on) {
@@ -88,7 +99,8 @@
   }
 
   const sendCode = (to) => run(() => ask("POST", "code", { email: to, language: lang }), (answer) => {
-    if (answer.error) return;
+    if (answer.error === "slow") problem = "maybe_sent";
+    else if (answer.error) return;
     email = to; code = ""; step = "code"; resend = Date.now() + RESEND * 1000;
   });
 
@@ -119,7 +131,7 @@
   function steps() {
     const s = say();
     const form = (submit, does, ...inside) => {
-      const el = make("form", { noValidate: true, onsubmit: (e) => { e.preventDefault(); if (!busy) does(new FormData(el)); } }, ...inside, trouble(), make("button", { className: "button wide", textContent: submit, disabled: busy }));
+      const el = make("form", { noValidate: true, onsubmit: (e) => { e.preventDefault(); if (!busy) does(new FormData(el)); } }, ...inside, trouble(), make("button", { className: "button wide", textContent: !busy ? submit : step === "email" ? s.sending : s.checking, disabled: busy }));
       return el;
     };
     if (step === "email") return [form(s.get, (d) => sendCode(d.get("email").trim()),
@@ -131,7 +143,7 @@
       const el = field("code", s.code, code, digits), left = Math.ceil((resend - Date.now()) / 1000);
       // The sixth digit signs in by itself.
       $("input", el).oninput = (e) => { if (!busy && /^\s*\d{3}\s?\d{3}\s*$/.test(e.target.value)) { code = e.target.value; signIn(); } };
-      return [form(s.enter, (d) => { code = d.get("code"); signIn(); }, el, make("p", { className: "hint", textContent: s.sent(email) })),
+      return [form(s.enter, (d) => { code = d.get("code"); signIn(); }, el, problem !== "maybe_sent" && make("p", { className: "hint", textContent: s.sent(email) })),
         make("p", { className: "ways" }, button(left > 0 ? s.againIn(left) : s.again, "quiet resend", () => sendCode(email), busy || left > 0), back)];
     }
     if (step === "nickname") return [form(s.create, (d) => signIn({ nickname: d.get("nickname").trim() }),
