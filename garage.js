@@ -21,7 +21,7 @@
   };
   const LIST = Object.entries(CARS).flatMap(([kind, cars]) => cars.map(([key, make, model, short = make]) => ({ key, kind, make, model, short })));
   const known = (key) => LIST.find((car) => car.key === key);
-  const file = (key) => `cars/${key}.bin?v=1`;
+  const file = (key) => `cars/${key}.bin?v=2`;
   /** The first of these that is a car of ours. */
   const first = (...keys) => keys.find(known) ?? "peugeot_9x8";
   /** One sheet of small pictures for each colour of the line, the cars one under another as in the list. */
