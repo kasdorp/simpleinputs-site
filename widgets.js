@@ -19,22 +19,25 @@
   const paint = (ru, en, choices, only) => ({ kind: "paint", ru, en, choices, values: choices.map((c) => c[0]), at: 0, only });
   const styles = (...names) => names.map((n) => [n.toLowerCase(), n]);
 
+  /** What the pedals and the wheel add to the width of Inputs. */
+  const PEDALS = 57, WHEEL = 51;
+
   /** fit: how large its picture stands beside the others; back: the plate's own strength, where it has one that fades. */
   const TABLE = {
-    inputs: { back: 93, live: [330, 90], options: [flip("p", "Педали", "Pedals"), flip("w", "Руль и передача", "Wheel and gear", false)] },
-    delta: { back: 70, live: [292, 54], options: [flip("t", "Цифры", "Figures"), pick("Шкала", "Scale", [["1", "±0,5 с", "±0.5 s"], ["2", "±1 с", "±1 s"], ["4", "±2 с", "±2 s"]])] },
-    standings: { fit: 0.8, back: 82, styles: styles("Timing", "Table"), options: [flip("f", "Флаги стран", "Country flags"), flip("d", "Плотные строки", "Tight rows", false)] },
+    inputs: { back: 93, live: [318, 99], options: [flip("p", "Педали", "Pedals"), flip("w", "Руль и передача", "Wheel and gear", false)] },
+    delta: { back: 70, live: [292, 56], options: [flip("t", "Цифры", "Figures"), pick("Шкала", "Scale", [["1", "±0,5 с", "±0.5 s"], ["2", "±1 с", "±1 s"], ["4", "±2 с", "±2 s"]])] },
+    standings: { fit: 0.77, back: 82, styles: styles("Timing", "Table"), options: [flip("f", "Флаги стран", "Country flags"), flip("d", "Плотные строки", "Tight rows", false)] },
     relatives: { fit: 0.72, back: 82, styles: styles("Timing", "Table"), options: [flip("f", "Флаги стран", "Country flags"), flip("d", "Плотные строки", "Tight rows", false)] },
     radar: { back: 55, options: [flip("c", "Цвета классов", "Class colours", false), pick("Видно", "Range", [["10", "10 м", "10 m"], ["20", "20 м", "20 m"], ["30", "30 м", "30 m"]], 1)] },
     fuel: { back: 72, styles: styles("Classic", "Cells", "Slim"), options: [flip("e", "Энергия", "Energy")] },
     tyres: { back: 70, styles: styles("Classic", "Compact"), options: [flip("b", "Тормоза", "Brakes"), pick("Давление", "Pressure", [["kpa", "kPa", "kPa"], ["psi", "psi", "psi"]])] },
     weather: { back: 70, styles: styles("Classic", "Strip"), options: [flip("f", "Прогноз", "Forecast"), pick("Градусы", "Degrees", [["c", "°C", "°C"], ["fh", "°F", "°F"]])] },
-    trackmap: { options: [flip("p", "Места машин", "Positions"), flip("s", "Секторы", "Sectors"), flip("o", "Обводка", "Outline", false)] },
+    trackmap: { options: [flip("p", "Места машин", "Positions"), flip("s", "Секторы", "Sectors")] },
     damage: { fit: 0.95, back: 70, styles: styles("Blocks", "Line", "Minimal"), options: [] },
     rpm: { fit: 0.78, styles: styles("Dash", "Stint", "Classic", "Boxes", "Bar"), options: [paint("Огни", "Lights", [["blue", "#00a8ff"], ["red", "#ff3b3b"], ["violet", "#b026ff"]], ["dash", "stint"])] },
     overtakes: { fit: 0.8, back: 78, styles: styles("Broadcast", "Card", "Square", "Board", "Duel", "Float"), options: [] },
     flags: { options: [flip("d", "Отрыв позади", "Gap behind")] },
-    lockup: { back: 72, styles: styles("Wheels", "Strip", "Axles", "Split"), options: [paint("Цвета", "Colours", [["traffic", "linear-gradient(90deg,#35d67c,#ffc933,#ff3b30)"], ["alpine", "linear-gradient(90deg,#2b6bff,#fff,#ff3b30)"], ["white", "#fff"]]), flip("l", "Подписи", "Labels")] },
+    lockup: { back: 72, styles: styles("Wheels", "Strip", "Axles", "Split"), options: [paint("Цвета", "Colours", [["traffic", "linear-gradient(90deg,#35d67c 40%,#ffd23c 40% 70%,#ff4d42 70%)"], ["alpine", "linear-gradient(90deg,#2b6bff,#fff,#ff3b30)"], ["white", "#fff"]]), flip("l", "Подписи", "Labels")] },
     sectors: { back: 72, options: [flip("t", "Время круга", "Lap time", false), flip("d", "Разница", "Difference")] },
     cuts: { back: 72, options: [flip("p", "Точки", "Dots")] },
     rating: { back: 70, options: [pick("Имя", "Name", [["full", "Demo Driver", "Demo Driver"], ["initial", "D.Driver", "D.Driver"]])] },
@@ -74,59 +77,77 @@
   })();
   const speedAt = (t) => SPEEDS[Math.floor(round(t) / LONG * SPEEDS.length) % SPEEDS.length];
 
+  // ---------- The program's own look ----------
+
+  // The colours of the program's OverlayLook: one dark plate, a light laid over it, one meaning for each colour.
+  const INK = "#f2f4f8", OFF = "#333c48", DIM = "#262d37", GREEN = "#35d67c", RED = "#ff4d42", YELLOW = "#ffd23c", ORANGE = "#ff8a1f";
+  /** How much of a plate is left at a setting of 0 to 100: it clears more slowly than the setting says, as in the program. */
+  const share = (percent) => 1 - (1 - percent / 100) ** 2;
+  const figures = (g, size, colour) => { g.font = `700 ${size}px "Montserrat Figures", Montserrat, sans-serif`; g.fillStyle = colour; };
+
+  function panel(g, x, y, w, h, percent) {
+    const left = share(percent);
+    g.fillStyle = `rgba(14,17,21,${left})`; g.beginPath(); g.roundRect(x, y, w, h, 6); g.fill();
+    g.fillStyle = `rgba(166,193,245,${0.085 * share(100 * left)})`; g.beginPath(); g.roundRect(x + 2, y + 2, w - 4, h - 4, 4); g.fill();
+  }
+
   function drawInputs(w, t) {
-    const [g, , h] = paper(w.el), s = h / 90, on = (i) => w.values[i] === 1, solid = w.back / 100;
+    const [g, , h] = paper(w.el), s = h / TABLE.inputs.live[1], on = (i) => w.values[i] === 1;
     g.scale(s, s);
-    const W = w.el.clientWidth / s, tail = (on(0) ? 78 : 0) + (on(1) ? 56 : 0), wide = W - tail - 20, high = 70, span = 5;
-    g.fillStyle = `rgba(10,13,13,${solid})`; g.beginPath(); g.roundRect(0, 0, W, 90, 8); g.fill();
+    const W = w.el.clientWidth / s, wide = W - 20 - (on(0) ? PEDALS : 0) - (on(1) ? WHEEL : 0), top = 20, high = 59, span = 5;
+    panel(g, 0, 0, W, 99, w.back);
+    g.fillStyle = OFF;
+    for (const y of [top, top + high]) g.fillRect(10, y - 0.5, wide, 1);
     const line = (colour, of) => {
       g.strokeStyle = colour; g.lineWidth = 2; g.lineJoin = "round"; g.beginPath();
-      for (let x = 0; x <= wide; x += 2) { const v = of(t - span * (1 - x / wide)); g[x ? "lineTo" : "moveTo"](10 + x, 10 + high * (1 - v)); }
+      for (let x = 0; x <= wide; x += 2) { const v = of(t - span * (1 - x / wide)); g[x ? "lineTo" : "moveTo"](10 + x, top + high * (1 - v)); }
       g.stroke();
     };
-    g.strokeStyle = "rgba(255,255,255,.09)"; g.lineWidth = 1;
-    for (const v of [0, 0.5, 1]) { g.beginPath(); g.moveTo(10, 10.5 + high * v); g.lineTo(10 + wide, 10.5 + high * v); g.stroke(); }
-    line("#f28a1e", (at) => 0.5 + wheelAt(at));
-    line("#35d67c", (at) => pedals(at)[0]);
-    line("#ff3b3b", (at) => pedals(at)[1]);
+    line(ORANGE, (at) => 0.5 + wheelAt(at));
+    line(GREEN, (at) => pedals(at)[0]);
+    line(RED, (at) => pedals(at)[1]);
     let x = 20 + wide;
-    const [gas, brake] = pedals(t);
     g.textAlign = "center";
     if (on(0)) {
-      for (const [value, colour] of [[brake, "#ff3b3b"], [gas, "#35d67c"]]) {
-        g.fillStyle = "rgba(255,255,255,.07)"; g.fillRect(x, 18, 30, 64);
-        g.fillStyle = colour; g.fillRect(x, 18 + 64 * (1 - value), 30, 64 * value);
-        g.fillStyle = "#fff"; g.font = "600 10px Consolas, monospace"; g.fillText(Math.round(value * 100), x + 15, 14);
-        x += 36;
+      const [gas, brake] = pedals(t);
+      for (const [value, colour] of [[brake, RED], [gas, GREEN]]) {
+        g.fillStyle = DIM; g.beginPath(); g.roundRect(x, 18, 24, 76, 3); g.fill();
+        g.save(); g.clip();
+        g.fillStyle = colour; g.beginPath(); g.roundRect(x, 18 + 76 * (1 - value), 24, 76 * value, 3); g.fill();
+        g.restore();
+        figures(g, 10, INK); g.fillText(Math.round(value * 100), x + 12, 14.5);
+        x += 27;
       }
-      x += 4;
+      x += 3;
     }
     if (on(1)) {
-      const speed = speedAt(t), c = x + 22, turn = -Math.PI / 2 + wheelAt(t) * 3.4;
-      g.lineWidth = 4; g.strokeStyle = "rgba(255,255,255,.14)"; g.beginPath(); g.arc(c, 28, 18, 0, 7); g.stroke();
-      g.strokeStyle = "#ffe500"; g.beginPath(); g.arc(c, 28, 18, turn - 0.16, turn + 0.16); g.stroke();
-      g.fillStyle = "#fff"; g.font = "600 13px Consolas, monospace"; g.fillText(Math.round(speed), c, 32);
-      g.fillStyle = "#ffe500"; g.font = "700 30px Bahnschrift, 'Roboto Site', sans-serif"; g.fillText(clamp(Math.floor(speed / 41) + 1, 2, 7), c, 80);
+      const speed = speedAt(t), c = x + 24, turn = -Math.PI / 2 + wheelAt(t) * 3.4;
+      g.lineWidth = 5; g.strokeStyle = OFF; g.beginPath(); g.arc(c, 34, 17.5, 0, 7); g.stroke();
+      g.save(); g.translate(c, 34); g.rotate(turn + Math.PI / 2);
+      g.fillStyle = YELLOW; g.beginPath(); g.roundRect(-4.5, -21.5, 9, 5, 2.5); g.fill();
+      g.restore();
+      figures(g, 12.5, INK); g.fillText(Math.round(speed), c, 38.5);
+      figures(g, 36, YELLOW); g.fillText(clamp(Math.floor(speed / 41) + 1, 2, 7), c, 86);
     }
   }
 
   function drawDelta(w, t) {
-    const [g, , h] = paper(w.el), s = h / 54;
+    const [g, , h] = paper(w.el), s = h / TABLE.delta.live[1];
     g.scale(s, s);
     const W = w.el.clientWidth / s, v = -0.05 - 0.16 * Math.sin(t * 0.37) - 0.05 * Math.sin(t * 1.3);
-    const colour = v <= 0 ? "#35d67c" : "#ff3b3b", c = W / 2, x = clamp(v / (0.5 * [1, 2, 4][w.values[1]]), -1, 1) * (c - 5), plate = `rgba(14,16,20,${w.back / 100})`;
-    g.fillStyle = plate; g.beginPath(); g.roundRect(0, 0, W, 26, 5); g.fill();
-    g.fillStyle = `rgba(0,0,0,${0.35 + 0.65 * w.back / 100})`; g.beginPath(); g.roundRect(5, 5, W - 10, 16, 3); g.fill();
-    g.fillStyle = colour; g.fillRect(Math.min(c, c - x), 5, Math.abs(x), 16);
-    g.fillStyle = "#fff"; g.fillRect(c - 1, 5, 2, 16);
+    const colour = v <= 0 ? GREEN : RED, c = W / 2, x = clamp(v / (0.5 * [1, 2, 4][w.values[1]]), -1, 1) * (c - 6);
+    panel(g, 0, 0, W, 28, w.back);
+    g.fillStyle = colour; g.beginPath(); g.roundRect(Math.min(c, c - x), 6, Math.abs(x), 16, x < 0 ? [0, 2, 2, 0] : [2, 0, 0, 2]); g.fill();
+    g.fillStyle = INK; g.beginPath(); g.roundRect(c - 1, 3, 2, 22, 1); g.fill();
     if (w.values[0] !== 1) return;
-    g.fillStyle = plate; g.beginPath(); g.roundRect(c - 38, 26, 76, 26, [0, 0, 6, 6]); g.fill();
-    g.fillStyle = colour; g.font = "600 17px Consolas, monospace"; g.textAlign = "center"; g.fillText((v > 0 ? "+" : "-") + Math.abs(v).toFixed(2), c, 44);
+    panel(g, c - 35, 30, 70, 26, w.back);
+    figures(g, 15, colour); g.textAlign = "center"; g.fillText((v > 0 ? "+" : "-") + Math.abs(v).toFixed(2), c, 48.5);
   }
 
   // ---------- The stop ----------
 
   const BIGGEST = 140; // per cent
+  const LOOK = "?v=2"; // raised when the pictures are taken anew under the same names
 
   function open({ wide, still }) {
     const hud = $("#hud"), stop = hud.parentElement, tune = $("#tune");
@@ -154,16 +175,16 @@
       const { el, about } = w;
       el.style.setProperty("--s", w.size / 100);
       if (about.live) {
-        el.style.setProperty("--w", about.live[0] + (w.key === "inputs" && w.values[1] ? 56 : 0));
+        el.style.setProperty("--w", about.live[0] + (w.key === "inputs" && w.values[1] ? WHEEL : 0));
         el.style.setProperty("--h", about.live[1]);
         draw(w);
         place();
         return;
       }
-      el.style.setProperty("--back", (w.back ?? 100) / 100);
+      el.style.setProperty("--back", share(w.back ?? 100));
       const name = picture(w);
       if (w.worn === name) { place(); return; }
-      const mark = ++w.turn, layers = (about.back ? [".bg.webp", ".webp"] : [".webp"]).map((end) => Object.assign(new Image(), { src: name + end, alt: "", draggable: false }));
+      const mark = ++w.turn, layers = (about.back ? [".bg.webp", ".webp"] : [".webp"]).map((end) => Object.assign(new Image(), { src: name + end + LOOK, alt: "", draggable: false }));
       try { await Promise.all(layers.map((im) => im.decode())); } catch { return; }
       // Another choice may have come while these were on their way.
       if (mark !== w.turn) return;
@@ -185,7 +206,7 @@
       if (!w) return;
       w.el.classList.add("chosen");
       // The other styles are fetched now, so that a press shows them at once.
-      for (const [style] of w.about.styles ?? []) for (const end of w.about.back ? [".bg.webp", ".webp"] : [".webp"]) new Image().src = picture(w, style) + end;
+      for (const [style] of w.about.styles ?? []) for (const end of w.about.back ? [".bg.webp", ".webp"] : [".webp"]) new Image().src = picture(w, style) + end + LOOK;
       fill();
       place();
     }
@@ -288,6 +309,9 @@
       w.el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(w); $("button", tune)?.focus(); } });
       show(w, chip.getAttribute("aria-pressed") === "true");
     }
+
+    // A page that stands still draws these two once, so once more when their figures have come.
+    document.fonts?.load('700 15px "Montserrat Figures"', "0").then(() => { draw(all.inputs); draw(all.delta); }, () => {});
 
     // One stands open from the start, so that nobody has to guess that they can be set up.
     if (wide()) choose(all.fuel);
