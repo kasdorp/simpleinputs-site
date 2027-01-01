@@ -326,7 +326,8 @@
 
   const ROAD_F = COMMON + `
   in vec3 vAt; in vec3 vRoad;
-  uniform sampler2D uMirror, uWords;
+  uniform sampler2D uMirror, uWords, uWear;
+  uniform mediump sampler2DArray uGround;
   uniform vec2 uSize;
   uniform vec4 uCars[2];
   uniform vec3 uSizes[2];
@@ -338,22 +339,43 @@
 
   float line(float x, float half_, float w) { return smoothstep(half_ + w, half_ - w, abs(x)); }
   float line(float x, float half_) { return line(x, half_, max(fwidth(x), 1e-3)); }
+  /** As wall() in the page bends. */
+  float bend(float b, float at, float long_) { float t = clamp((b - at) / long_, 0.0, 1.0); return t * t * t * (t * (t * 6.0 - 15.0) + 10.0); }
 
   void main() {
     float b = vRoad.x, d = vRoad.y, lamps = vRoad.z, p = b + uOffset;
-    float grain = noise(vec2(p, d) * 26.0) * 0.5 + noise(vec2(p, d) * 9.0) * 0.3 + noise(vec2(p * 0.4, d) * 1.7) * 0.2;
-    float near_ = exp(-distance(vAt, uEye) * 0.045);
-    float on = line(d, ${HALF.toFixed(1)});
-    vec3 stone = mix(vec3(0.020, 0.022, 0.026), vec3(0.034, 0.037, 0.043), on) * (0.75 + 0.55 * mix(0.5, grain, near_));
-    // Rubber laid where everybody drives.
-    stone *= 1.0 - 0.28 * on * smoothstep(2.6, 0.4, abs(abs(d) - 1.1)) * (0.6 + 0.4 * noise(vec2(p * 0.05, d * 3.0)));
+    float eye = distance(vAt, uEye), near_ = exp(-eye * 0.045);
+    // The asphalt's own stones, twice, so that the eye does not find where they come round again.
+    vec2 q = vec2(d, p);
+    float mean = textureLod(uGround, vec3(0.5, 0.5, 0.0), 9.0).r, fine = texture(uGround, vec3(q / 1.4, 0.0)).r / mean;
+    float grain = fine * 0.68 + texture(uGround, vec3(q.yx / 2.3 + 0.37, 0.0)).r / mean * 0.32;
+    // What racing left on it: rubber, tar, patches. Once more as long and turned round, or the same mark is back every 56 metres.
+    float worn = mix(texture(uWear, vec2(d / 16.0 + 0.5, p / 56.0)).r, texture(uWear, vec2(0.5 - d / 16.0, 0.37 - p / 91.0)).r, 0.34) * 2.0;
+    float broad = noise(vec2(p * 0.07, d * 0.22));
+    float on = line(d, ${HALF.toFixed(1)}), off = abs(d) - ${HALF.toFixed(1)};
+    vec3 stone = mix(vec3(0.046, 0.048, 0.053), vec3(0.039, 0.041, 0.046), on) * pow(grain, 1.9) * (0.80 + 0.40 * broad);
+    stone *= mix(1.0, pow(worn, 1.5), smoothstep(1.4, 0.2, off));
+
+    // Where the corner opens: gravel where a car runs wide, grass inside it and behind the walls.
+    float open_ = smoothstep(566.0, 590.0, b + 5.0 * noise(vec2(d * 0.3, 2.0))) * smoothstep(752.0, 728.0, b + 5.0 * noise(vec2(d * 0.3, 7.0)));
+    float ragged = (noise(vec2(p * 0.8, d * 0.8)) - 0.5) * 0.5 + (noise(vec2(p * 5.0, d * 5.0)) - 0.5) * 0.16;
+    float gravel = smoothstep(-0.12, 0.12, -d - 9.5 + ragged) * open_, grass = smoothstep(-0.15, 0.15, d - 8.3 + ragged) * smoothstep(548.0, 566.0, b) * smoothstep(752.0, 736.0, b);
+    float beyond = smoothstep(0.3, 0.5, abs(d) - (d < 0.0 ? 9.4 + 9.0 * bend(b, 560.0, 50.0) * (1.0 - bend(b, 730.0, 60.0)) : 9.4 + 5.0 * bend(b, 540.0, 50.0) * (1.0 - bend(b, 730.0, 60.0))));
+    grass = max(grass, beyond * smoothstep(430.0, 470.0, b) * smoothstep(860.0, 820.0, b));
+    gravel *= 1.0 - beyond;
+    float loose = max(gravel, grass);
+    if (loose > 0.0) {
+      vec3 g = texture(uGround, vec3(q / 1.6, 1.0)).rgb, h = texture(uGround, vec3(q / 1.3, 2.0)).rgb;
+      // Tracks of those who ended here, and the grass mown in stripes.
+      float rake = 0.86 + 0.14 * sin(d * 7.0 + 1.5 * noise(vec2(p * 0.2, d * 0.2))), mown = 0.92 + 0.16 * step(0.5, fract(d / 3.2));
+      stone = mix(stone, g * g * vec3(0.27, 0.25, 0.22) * rake * (0.75 + 0.5 * broad), gravel);
+      stone = mix(stone, h * h * vec3(0.20, 0.17, 0.20) * mown * (0.60 + 0.65 * noise(vec2(p * 0.35, d * 0.35))), grass);
+    }
 
     float paint = line(abs(d) - ${(HALF - 0.32).toFixed(2)}, 0.075);
     vec3 dye = vec3(0.62);
-    // Kerbs, inside at the apex and outside where the car runs wide.
+    // Kerbs lie here, inside at the apex and outside where the car runs wide: the snow keeps off them.
     float in_ = smoothstep(618.0, 622.0, b) * smoothstep(690.0, 686.0, b), out_ = smoothstep(688.0, 692.0, b) * smoothstep(752.0, 748.0, b) + smoothstep(556.0, 560.0, b) * smoothstep(604.0, 600.0, b);
-    float kerb = line(d - ${(HALF + 0.55).toFixed(2)}, 0.55) * in_ + line(d + ${(HALF + 0.55).toFixed(2)}, 0.55) * out_;
-    if (kerb > 0.0) { float s = step(0.5, fract(b / 3.0)); dye = mix(dye, mix(vec3(0.55, 0.018, 0.02), vec3(0.62), s), kerb); paint = max(paint, kerb); }
 
     // The grid: slots on both sides, ours is the first.
     if (b > -70.0 && b < 9.0) {
@@ -381,8 +403,8 @@
     paint = max(paint, frame_);
     dye = mix(dye, vec3(0.62, 0.45, 0.04), step(0.5, frame_));
 
-    paint *= 0.88 + 0.12 * grain;
-    stone = mix(stone, dye * (0.75 + 0.25 * grain), paint);
+    paint *= mix(0.86, smoothstep(0.50, 0.86, grain + (worn - 1.0) * 0.55), 0.35 + 0.55 * near_);
+    stone = mix(stone, dye * (0.66 + 0.30 * grain) * mix(1.0, worn, 0.45), paint);
 
     // In winter: snow past the white lines, up to the walls, and a little of it blown over the asphalt.
     float snow = 0.0;
@@ -422,8 +444,10 @@
     // Damp asphalt: puddles mirror, the rest only shines far away.
     vec3 v = normalize(uEye - vAt);
     float wet = smoothstep(0.34, 0.86, noise(vec2(p * 0.11, d * 0.32)) * 0.65 + noise(vec2(p * 0.43, d * 0.8) + 7.0) * 0.35);
-    float bump = (grain - 0.5) * near_;
-    vec2 at = gl_FragCoord.xy / uSize + vec2(bump * 0.003, bump * 0.010) * (1.2 - wet);
+    // Tar is smooth and shines, loose stones and grass do not.
+    wet = clamp(wet + smoothstep(0.72, 0.45, worn) * 0.20, 0.0, 1.0);
+    float bump = (fine - 1.0) * near_;
+    vec2 at = gl_FragCoord.xy / uSize + vec2(bump * 0.006, bump * 0.016) * (1.15 - wet);
     // Lamps smear towards the eye on asphalt: a few looks up and down the screen rather than one.
     vec3 seen = vec3(0.0);
     float reach = mix(0.075, 0.016, wet), soft = mix(4.0, 2.2, wet), jog = hash(gl_FragCoord.xy), cell = 2.0 * exp2(soft) / uSize.x;
@@ -433,12 +457,12 @@
     }
     seen /= 4.12;
     float edge = pow(1.0 - max(v.y, 0.0), 4.0);
-    float mirror = mix(0.05, 0.62, edge) * mix(0.45, 1.0, wet) * (1.0 - 0.45 * paint) * (1.0 - 0.94 * snow);
+    float mirror = mix(0.05, 0.62, edge) * mix(0.45, 1.0, wet) * mix(1.0, clamp(grain, 0.5, 1.5), 0.65 * near_ * (1.0 - wet)) * (1.0 - 0.45 * paint) * (1.0 - 0.94 * snow) * (1.0 - 0.95 * loose);
     vec3 c = stone * lit + seen * mirror * mix(0.5, 1.0, shadow);
     colour = vec4(fogged(c, vAt), 1.0);
   }`;
 
-  // Walls, posts and lamps.
+  // The lamps over the road.
   const PLAIN_V = COMMON + `
   layout(location = 0) in vec3 aAt;
   layout(location = 1) in vec4 aWhat;
@@ -447,36 +471,12 @@
   void main() { vAt = aAt; vWhat = aWhat; gl_Position = uView * vec4(aAt, 1.0); }`;
   const PLAIN_F = COMMON + `
   in vec3 vAt; in vec4 vWhat;
-  uniform sampler2D uWords;
-  uniform vec3 uAccent;
-  uniform float uFlood, uTop, uSnow;
+  uniform float uTop;
   out vec4 colour;
   void main() {
-    vec3 c; float a = 1.0;
-    if (vWhat.x > 1.5) {
-      // A lamp, gone when the camera is above it.
-      c = vWhat.x > 2.5 ? vec3(5.0, 5.8, 7.4) : vec3(9.5, 10.4, 12.0);
-      c *= vWhat.y; a = uTop;
-    } else if (vWhat.x > 0.5) {
-      c = vec3(0.016, 0.018, 0.022) * (1.0 + 2.0 * uFlood); a = uTop;
-    } else {
-      float p = vWhat.y + uOffset, y = vAt.y, wide = fwidth(y);
-      float panel = mod(p, 7.0), seam = smoothstep(0.03 + fwidth(p), 0.0, min(panel, 7.0 - panel));
-      c = vec3(0.030, 0.033, 0.040) * (0.5 + 0.8 * vWhat.z + 1.4 * uFlood) * mix(1.0, 0.35, seam);
-      // Our name on every fourth panel, and in winter a greeting on every other of those.
-      float board = mod(floor(p / 7.0), 4.0);
-      if (board < 0.5) {
-        vec2 at = vec2(clamp(((vWhat.w > 0.0 ? 7.0 - panel : panel) - 1.6) / 3.8, 0.0, 1.0), (y - 0.14) / 0.72);
-        c = vec3(0.012, 0.014, 0.018) * (1.0 + uFlood);
-        if (at.y > 0.0 && at.y < 1.0) c += vec3(0.55, 0.58, 0.64) * texture(uWords, vec2(at.x, (6.0 + uSnow * mod(floor(p / 28.0), 2.0) - at.y) / 7.0)).r * (0.45 + 0.5 * vWhat.z + 0.4 * uFlood);
-      }
-      // A band of the driver's colour, painted: it is as bright as the lamps over it.
-      float band = smoothstep(0.96 - wide, 0.96, y) * smoothstep(1.06 + wide, 1.06, y);
-      band *= smoothstep(0.5, 0.1, wide) * (1.0 - uFlood);
-      c = mix(c, vec3(0.020, 0.022, 0.026), uFlood);
-      c = mix(c, mix(vec3(0.5), uAccent, 0.8) * (0.10 + 0.34 * vWhat.z) * mix(1.0, 0.35, seam), band);
-    }
-    colour = vec4(fogged(c, vAt) * a, a);
+    // Gone when the camera is above them.
+    vec3 c = (vWhat.x > 2.5 ? vec3(5.0, 5.8, 7.4) : vec3(9.5, 10.4, 12.0)) * vWhat.y;
+    colour = vec4(fogged(c, vAt) * uTop, uTop);
   }`;
 
   // The lines driven, on the road.
@@ -557,7 +557,7 @@
 
   // ---------- The scene ----------
 
-  async function open(canvas, { car: carUrl, words, line, winter: dress_ = null }) {
+  async function open(canvas, { car: carUrl, words, line, circuit: build, winter: dress_ = null }) {
     const gl = canvas.getContext("webgl2", { antialias: false, alpha: false, powerPreference: "high-performance" });
     if (!gl) throw new Error("no WebGL 2");
     const deep = gl.getExtension("EXT_color_buffer_float") || gl.getExtension("EXT_color_buffer_half_float");
@@ -617,24 +617,10 @@
         }
       return mesh(new Float32Array(at), new Uint32Array(index), [[3, gl.FLOAT, false, 0], [3, gl.FLOAT, false, 12]], 24);
     })();
-    const wallMesh = (() => {
-      const at = [], index = [];
-      for (const side of [-1, 1]) {
-        let last = -1;
-        for (let b = FROM; b <= TO; b += 2) {
-          const r = road.here(b), d = wall(b, side) * side, x = r.at[0] + r.right[0] * d, z = r.at[2] + r.right[2] * d, light = lamps(b), first = at.length / 7;
-          at.push(x, 0, z, 0, b, light, side, x, 1.09, z, 0, b, light, side);
-          if (last >= 0) index.push(last, first, last + 1, last + 1, first, first + 1);
-          last = first;
-        }
-      }
-      return mesh(new Float32Array(at), new Uint32Array(index), [[3, gl.FLOAT, false, 0], [4, gl.FLOAT, false, 12]], 28);
-    })();
-
     /** The lamps near the car, made afresh each frame since they go by the offset. */
     const overhead = (() => {
-      const most = 46, data = new Float32Array(most * 5 * 4 * 7), index = new Uint32Array(most * 5 * 6);
-      for (let q = 0; q < most * 5; q++) index.set([q * 4, q * 4 + 1, q * 4 + 2, q * 4 + 1, q * 4 + 3, q * 4 + 2], q * 6);
+      const most = 46, data = new Float32Array(most * 3 * 4 * 7), index = new Uint32Array(most * 3 * 6);
+      for (let q = 0; q < most * 3; q++) index.set([q * 4, q * 4 + 1, q * 4 + 2, q * 4 + 1, q * 4 + 3, q * 4 + 2], q * 6);
       const made = mesh(data, index, [[3, gl.FLOAT, false, 0], [4, gl.FLOAT, false, 12]], 28);
       return {
         ...made,
@@ -647,14 +633,9 @@
           for (let i = 0; i < most; i++) {
             const at = first + i * 14, power = lamps(at);
             if (at > TO - 20 || at < FROM + 20 || power < 0.02) continue;
-            const w = 9.4;
             quad(at - 0.55, at + 0.55, -4.2, 4.2, 6.4, 6.4, 2, power);
             quad(at, at + 14, -5.4, -5.2, 6.4, 6.4, 3, Math.min(power, lamps(at + 14)));
             quad(at, at + 14, 5.2, 5.4, 6.4, 6.4, 3, Math.min(power, lamps(at + 14)));
-            // The frame that carries them: two posts.
-            for (const side of [-1, 1]) {
-              [[at - 0.12, w * side, 0], [at + 0.12, w * side, 0], [at - 0.12, w * side, 6.6], [at + 0.12, w * side, 6.6]].forEach(([c, d, y]) => { data.set([...road.place(c, d, y), 1, 1, 0, 0], n); n += 7; });
-            }
           }
           gl.bindBuffer(gl.ARRAY_BUFFER, made.buffer);
           gl.bufferSubData(gl.ARRAY_BUFFER, 0, data, 0, n);
@@ -663,7 +644,9 @@
       };
     })();
 
-    if (dress_) winter = dress_({ gl, COMMON, program, mesh, road, wall, lamps, from: FROM, to: TO, few: innerWidth < 700 });
+    const few = innerWidth < 700, along = { gl, COMMON, program, mesh, road, wall, lamps, half: HALF, from: FROM, to: TO, few };
+    if (dress_) winter = dress_(along);
+
 
     /** A driven line: along(b) gives how far to the right and how hard the brake is. */
     function lineMesh(along) {
@@ -671,7 +654,7 @@
       let last = -1;
       for (let b = 480; b <= 830; b += 1.5) {
         const { d, brake } = along(b), first = at.length / 7;
-        for (const s of [-1, 1]) at.push(...road.place(b, d + s * 0.17, 0.025), b, brake, s, 0);
+        for (const s of [-1, 1]) at.push(...road.place(b, d + s * 0.17, 0.09), b, brake, s, 0);
         if (last >= 0) index.push(last, last + 1, first, last + 1, first + 1, first);
         last = first;
       }
@@ -698,7 +681,7 @@
         drop() { for (const part of Object.values(parts)) part.drop(); },
       };
     }
-    let model = await load(carUrl);
+    let [circuit, model] = await Promise.all([build(along), load(carUrl)]);
 
     function texture(make) {
       const t = gl.createTexture();
@@ -859,24 +842,24 @@
       common(plainP, eye, s);
       gl.uniformMatrix4fv(plainP.u.uView, false, V);
       gl.uniform1f(plainP.u.uTop, s.top);
-      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, wordsT); gl.uniform1i(plainP.u.uWords, 0);
-      draw(wallMesh);
       if (s.top > 0.01) {
         if (s.top < 0.99) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); }
         draw(overhead);
         gl.disable(gl.BLEND); gl.depthMask(true);
       }
+      circuit.stand(V, eye, s, common, wordsT, into === mirror, !!winter);
       winter?.stand(V, eye, s, common, into === mirror);
     }
 
     function render(s) {
       const [w, h] = size, { eye, at, up, fov, shift } = s.camera;
       const near = clamp(Math.hypot(...sub(eye, at)) * 0.04, 0.08, 4), P = lens(fov, w / h, near, 700, shift);
-      const V = mul(P, look(eye, at, up));
+      const facing_ = look(eye, at, up), V = mul(P, facing_), axes = [0, 1, 2].map((k) => [facing_[k], facing_[4 + k], facing_[8 + k]]);
       view = V;
       const car = stand(s.car), second = s.leaving || s.ghost, ghost = second ? stand(second) : null;
       overhead.fill(s.car.b, s.offset);
       winter?.set(s);
+      circuit.set(s, V, eye, !!winter);
       const metre = h * 0.5 / Math.tan(fov * Math.PI / 360);
       gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); gl.depthMask(true);
       gl.clearColor(0.0075, 0.0100, 0.0165, 1);
@@ -888,6 +871,7 @@
       const flip = new Float32Array([1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
       const under = [eye[0], -eye[1], eye[2]], U = mul(V, flip);
       things(U, under, s, car, ghost, mirror);
+      circuit.sky(under, s, common, axes, fov, w / h, shift, -1);
       winter?.shine(U, under, s, common, mirror.w, mirror.h, metre * mirror.h / h);
       gl.bindTexture(gl.TEXTURE_2D, mirror.t);
       gl.generateMipmap(gl.TEXTURE_2D);
@@ -901,6 +885,8 @@
       const r = roadP.u;
       gl.uniformMatrix4fv(r.uView, false, V);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, wordsT); gl.uniform1i(r.uWords, 1);
+      gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D_ARRAY, circuit.ground); gl.uniform1i(r.uGround, 2);
+      gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, circuit.wear); gl.uniform1i(r.uWear, 3);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, mirror.t); gl.uniform1i(r.uMirror, 0);
       gl.uniform2f(r.uSize, w, h);
       const both = [car, ghost || car].flatMap((c) => [c.at[0], c.at[2], c.forward[0], c.forward[2]]);
@@ -912,6 +898,8 @@
       gl.uniform1f(r.uBox, s.box);
       gl.uniform1f(r.uHead, s.head); gl.uniform1f(r.uBrake, s.brake); gl.uniform1f(r.uStart, s.start);
       draw(roadMesh);
+      circuit.sky(eye, s, common, axes, fov, w / h, shift, 1);
+      circuit.net(V, eye, s, common);
 
       gl.enable(gl.BLEND); gl.depthMask(false);
       if (s.lines > 0.01 && yours) {
@@ -990,6 +978,7 @@
       setLines(a, b) { yours = lineMesh(a); other = lineMesh(b); },
       get size() { return size; },
       get snows() { return !!winter; },
+      get standing() { return circuit.drawn; },
       get lost() { return gl.isContextLost(); },
     };
   }

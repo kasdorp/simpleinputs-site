@@ -14,7 +14,7 @@
   const today = new Date(), day = (today.getMonth() + 1) * 100 + today.getDate();
   const winter = asked.has("winter") ? asked.get("winter") === "1" : day >= 1201 || day <= 114;
   const coming = today.getFullYear() + (today.getMonth() > 5 ? 1 : 0);
-  const winterFile = "./winter.js" + new URL(document.currentScript.src).search;
+  const made = new URL(document.currentScript.src).search, winterFile = "./winter.js" + made, circuitFile = "./circuit.js" + made;
 
   // ---------- Words ----------
 
@@ -209,6 +209,7 @@
     const v = (at.b - b0) / dt + cruising * 78;
     b0 = at.b;
     offset += cruising * 78 * dt;
+    settleRoad(at.b, cruising);
     const was = speed;
     speed += (v - speed) * (1 - Math.exp(-dt * 9));
     pull += ((speed - was) / dt - pull) * (1 - Math.exp(-dt * 5));
@@ -226,6 +227,17 @@
     stale = false; drawn = now;
     draw(at, now / 1000, cruising);
     pace(dt, busy);
+  }
+
+  /** The buildings come round again every so many metres. Once the car leaves the overlays the road
+   *  glides on to a whole number of those, so that every other stop has the same things behind it. */
+  const PERIOD = 112;
+  let settling = null;
+  function settleRoad(b, cruising) {
+    if (cruising > 0 || offset % PERIOD === 0) { settling = null; return; }
+    settling ??= { b, from: offset, to: Math.ceil(offset / PERIOD) * PERIOD };
+    const t = clamp(Math.abs(b - settling.b) / 90);
+    offset = t < 1 ? mix(settling.from, settling.to, smooth(t)) : settling.to;
   }
 
   /** A slow computer gets fewer points to draw rather than fewer pictures. */
@@ -546,7 +558,7 @@
       const file = winter && await import(winterFile).catch(() => null);
       if (file) snowOnCards = file.cards($(".plans"));
       const { first, file: carFile, open } = window.Garage, current = first(asked.get("car"), kept("car"));
-      scene = await window.Scene.open($("#stage"), { car: carFile(current), words: painted(), line: hex(lineColour), winter: file?.default });
+      scene = await window.Scene.open($("#stage"), { car: carFile(current), words: painted(), line: hex(lineColour), circuit: (await import(circuitFile)).default, winter: file?.default });
       garage = open({ scene, current, keep: (key) => keep("car", key), moving: () => moving, settle: (cut) => { stale = true; if (cut) blink = 1; } });
       garage.paint(lineColour);
       scene.setLines((b) => ({ d: aside(b), brake: mine.brake(b) }), (b) => ({ d: asideTheirs(b), brake: 0 }));

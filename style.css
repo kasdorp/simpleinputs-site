@@ -205,6 +205,11 @@ h3 { font-size: 17px; font-weight: 700; }
 
 .overlays .copy { position: absolute; left: var(--edge); top: 112px; width: min(34vw, 520px); }
 .overlays .copy p { margin-top: 16px; text-wrap: balance; }
+/* The pits and the stand go by behind these headings. */
+@media (min-aspect-ratio: 105/100) and (min-width: 901px) {
+  .overlays .held::before { content: ""; position: absolute; inset: 0 50% 40% 0; background: radial-gradient(farthest-side at 0 38%, rgba(6, 8, 12, 0.90) 42%, transparent); }
+  .finish.finish .held::before { inset: 0; background: radial-gradient(44% 34% at 12% 14%, rgba(6, 8, 12, 0.8) 30%, transparent), linear-gradient(transparent 30%, var(--night) 86%); }
+}
 #hud { position: absolute; inset: calc(88px + var(--hang)) var(--edge) 92px; }
 #hud > * { position: absolute; width: calc(var(--w, 1) * var(--s, 1) * var(--k, 1) * 1px); border-radius: 8px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
 #hud > canvas { height: calc(var(--h, 1) * var(--s, 1) * var(--k, 1) * 1px); }
@@ -642,21 +647,21 @@ html.inside { overflow-y: scroll; }
 .flat .stop { margin-bottom: 0; }
 .flat .held { opacity: 1; background: var(--still) center / cover no-repeat; }
 .flat :is(.motion, .swatches, .pins, .mine) { display: none; }
-.flat .hero, .flat #profile { --still: url(img/still/start.jpg?v=2); }
+.flat .hero, .flat #profile { --still: url(img/still/start.jpg?v=3); }
 @media (min-width: 1241px) { .flat #profile { background: var(--veil), var(--still) calc(50% + 17vw) 0 / cover no-repeat fixed; } }
-.flat .overlays { --still: url(img/still/overlays.jpg?v=2); }
-.flat .lap { --still: url(img/still/lap.jpg?v=2); }
-.flat .setup { --still: url(img/still/setup.jpg?v=2); }
-.flat .features { --still: url(img/still/features.jpg?v=1); }
-.flat .finish { --still: url(img/still/finish.jpg?v=2); } .flat .finish .held { background-position: top; }
+.flat .overlays { --still: url(img/still/overlays.jpg?v=3); }
+.flat .lap { --still: url(img/still/lap.jpg?v=3); }
+.flat .setup { --still: url(img/still/setup.jpg?v=3); }
+.flat .features { --still: url(img/still/features.jpg?v=2); }
+.flat .finish { --still: url(img/still/finish.jpg?v=3); } .flat .finish .held { background-position: top; }
 .flat.flat :is(a, button, #hud > *, #tune) { pointer-events: auto; }
 @media (max-aspect-ratio: 105/100), (max-width: 900px) {
-  .flat .hero { --still: url(img/still/start-tall.jpg?v=2); }
-  .flat .overlays { --still: url(img/still/overlays-tall.jpg?v=2); }
-  .flat .lap { --still: url(img/still/lap-tall.jpg?v=2); }
-  .flat .setup { --still: url(img/still/setup-tall.jpg?v=2); }
-  .flat .features { --still: url(img/still/features-tall.jpg?v=1); } .flat .features .held { background-position: top; background-size: 100% auto; }
-  .flat .finish { --still: url(img/still/finish-tall.jpg?v=2); }
+  .flat .hero { --still: url(img/still/start-tall.jpg?v=3); }
+  .flat .overlays { --still: url(img/still/overlays-tall.jpg?v=3); }
+  .flat .lap { --still: url(img/still/lap-tall.jpg?v=3); }
+  .flat .setup { --still: url(img/still/setup-tall.jpg?v=3); }
+  .flat .features { --still: url(img/still/features-tall.jpg?v=2); } .flat .features .held { background-position: top; background-size: 100% auto; }
+  .flat .finish { --still: url(img/still/finish-tall.jpg?v=3); }
   .flat .finish .held { background-position: top; background-size: 100% auto; }
 }
 
@@ -682,11 +687,6 @@ html.inside { overflow-y: scroll; }
 
 /* ---------- Winter: drive.js puts the class on for December and the first half of January ---------- */
 
-/* Firs and bulbs stand where the sky was empty, so the headings get a shade of their own. */
-@media (min-aspect-ratio: 105/100) and (min-width: 901px) {
-  .winter .overlays .held::before { content: ""; position: absolute; inset: 0 56% 40% 0; background: radial-gradient(farthest-side at 0 40%, rgba(6, 8, 12, 0.82) 30%, transparent); }
-  .winter .finish .held::before { inset: 0; background: radial-gradient(44% 34% at 12% 14%, rgba(6, 8, 12, 0.8) 30%, transparent), linear-gradient(transparent 30%, var(--night) 86%); }
-}
 /* The plans come as three cards for the season: snow falls inside each, and a fir stands in the corner. */
 /* A string of lights hangs from the bar; every other lamp takes its turn. */
 .garland { display: none; }
@@ -729,17 +729,17 @@ html.inside { overflow-y: scroll; }
 
 /* The cards' snow falls without the drive too, so it can be stopped there. */
 .winter.flat .motion { display: revert; }
-.winter.flat .hero, .winter.flat #profile { --still: url(img/winter/start.jpg?v=1); }
-.winter.flat .overlays { --still: url(img/winter/overlays.jpg?v=1); }
-.winter.flat .lap { --still: url(img/winter/lap.jpg?v=1); }
-.winter.flat .setup { --still: url(img/winter/setup.jpg?v=1); }
-.winter.flat .features { --still: url(img/winter/features.jpg?v=1); }
-.winter.flat .finish { --still: url(img/winter/finish.jpg?v=1); }
+.winter.flat .hero, .winter.flat #profile { --still: url(img/winter/start.jpg?v=2); }
+.winter.flat .overlays { --still: url(img/winter/overlays.jpg?v=2); }
+.winter.flat .lap { --still: url(img/winter/lap.jpg?v=2); }
+.winter.flat .setup { --still: url(img/winter/setup.jpg?v=2); }
+.winter.flat .features { --still: url(img/winter/features.jpg?v=2); }
+.winter.flat .finish { --still: url(img/winter/finish.jpg?v=2); }
 @media (max-aspect-ratio: 105/100), (max-width: 900px) {
-  .winter.flat .hero { --still: url(img/winter/start-tall.jpg?v=1); }
-  .winter.flat .overlays { --still: url(img/winter/overlays-tall.jpg?v=1); }
-  .winter.flat .lap { --still: url(img/winter/lap-tall.jpg?v=1); }
-  .winter.flat .setup { --still: url(img/winter/setup-tall.jpg?v=1); }
-  .winter.flat .features { --still: url(img/winter/features-tall.jpg?v=1); }
-  .winter.flat .finish { --still: url(img/winter/finish-tall.jpg?v=1); }
+  .winter.flat .hero { --still: url(img/winter/start-tall.jpg?v=2); }
+  .winter.flat .overlays { --still: url(img/winter/overlays-tall.jpg?v=2); }
+  .winter.flat .lap { --still: url(img/winter/lap-tall.jpg?v=2); }
+  .winter.flat .setup { --still: url(img/winter/setup-tall.jpg?v=2); }
+  .winter.flat .features { --still: url(img/winter/features-tall.jpg?v=2); }
+  .winter.flat .finish { --still: url(img/winter/finish-tall.jpg?v=2); }
 }

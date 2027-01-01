@@ -167,7 +167,7 @@ export default function winter({ gl, COMMON, program, mesh, road, wall, lamps, f
   const drifts = (() => {
     // How far in from the wall, how high, how much of it the wind decides, and which way it faces: in and up.
     const FOOT = [[1.5, -0.02, 0, 0.2, 0.98], [0.8, 0, 0.05, 0.25, 0.97], [0.3, 0, 0.14, 0.4, 0.92], [-0.02, 0, 0.21, 0.3, 0.95]];
-    const TOP = [[0.07, 1.02, 0.01, 0.95, 0.3], [0.08, 1.07, 0.04, 0.7, 0.7], [0, 1.09, 0.08, 0.1, 1], [-0.16, 1.09, 0.07, -0.3, 0.95], [-0.2, 0.9, 0, -1, 0]];
+    const TOP = [[-0.03, 1.10, 0.01, 0.95, 0.3], [-0.03, 1.15, 0.04, 0.7, 0.7], [-0.13, 1.16, 0.09, 0.1, 1], [-0.30, 1.15, 0.08, -0.3, 0.95], [-0.39, 1.0, 0, -1, 0]];
     const at = [], index = [];
     for (const side of [-1, 1])
       for (const shape of [FOOT, TOP]) {
@@ -310,6 +310,7 @@ export default function winter({ gl, COMMON, program, mesh, road, wall, lamps, f
   let firs = 0, alight = 0, shining = 0, blown = [0, 0, 0], was = null;
   const SPAN = [26, 9, 26], EVERY = 4.4;
 
+  const HUTS = [[576, -1], [650, -1], [748, -1], [652, 1]];
   /** What is near the car this time: the firs and the bulbs go by the offset, as the lamps do. */
   function set(s) {
     const { b } = s.car, { offset } = s;
@@ -322,8 +323,10 @@ export default function winter({ gl, COMMON, program, mesh, road, wall, lamps, f
         if (n >= MOST || random(k, side, 1) < 0.24) continue;
         const at = k * EVERY - offset + random(k, side, 2) * 3;
         if (at < from + 4 || at > to - 4) continue;
-        // Behind the first headline the sky is left clear.
-        if (side > 0 && at > -11 && at < 12) continue;
+        // A marshals' hut stands there (circuit.js).
+        if (HUTS.some(([b, its]) => its === side && Math.abs(b - at) < 7)) continue;
+        // On the straights they fill the gaps between the buildings (circuit.js).
+        if ((at < 440 || at > 850) && ((Math.floor((at + offset) / 28) % 4) + 4) % 4 !== 3) continue;
         const [x, , z] = road.place(at, side * (wall(at, side) + 2.4 + random(k, side, 3) * 6));
         // Inside the corner the road comes back: no fir may stand on its other half.
         if (at > 480 && at < 820 && CORNER.some(([c, p]) => Math.abs(c - at) > 40 && Math.hypot(p[0] - x, p[2] - z) < 21)) continue;
