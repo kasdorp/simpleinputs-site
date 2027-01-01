@@ -51,7 +51,7 @@
   };
 
   const box = $("#account"), enter = $("#enter");
-  let lang = "ru", user = null, step = "email", busy = false, problem = null;
+  let lang = "en", user = null, step = "email", busy = false, problem = null;
   let email = "", code = "", resend = 0, wanted;
   const say = () => SAY[lang];
 

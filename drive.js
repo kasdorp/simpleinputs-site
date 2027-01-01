@@ -32,7 +32,7 @@
       title: "SimpleInputs: overlays and lap analysis for Le Mans Ultimate and iRacing",
     },
   };
-  let lang = "ru";
+  let lang = "en";
   const say = () => WORDS[lang];
   /** What is painted on the road, and in winter the wish on the walls: the finish line opens the new year. */
   const painted = () => winter ? [[...say().road.slice(0, 4), String(coming)], say().wish] : [say().road];
@@ -43,12 +43,12 @@
     lang = to;
     root.lang = to;
     document.title = say().title;
-    for (const el of $$("[data-en]")) {
-      el.dataset.ru ??= el.textContent;
+    for (const el of $$("[data-ru]")) {
+      el.dataset.en ??= el.textContent;
       el.textContent = to === "en" ? el.dataset.en : el.dataset.ru;
     }
-    for (const el of $$("[data-en-label]")) {
-      el.dataset.ruLabel ??= el.getAttribute("aria-label");
+    for (const el of $$("[data-ru-label]")) {
+      el.dataset.enLabel ??= el.getAttribute("aria-label");
       el.setAttribute("aria-label", to === "en" ? el.dataset.enLabel : el.dataset.ruLabel);
       if (el.title) el.title = el.getAttribute("aria-label");
     }
@@ -533,7 +533,8 @@
     const quiet = matchMedia("(prefers-reduced-motion: reduce)").matches, chosen = asked.get("motion") ?? kept("motion");
     measure();
     drawMap(); setup(); colours();
-    setLang(asked.get("lang") || kept("lang") || (navigator.language.startsWith("ru") ? "ru" : navigator.languages?.some((l) => /^(ru|uk|be|kk)/.test(l)) ? "ru" : "en"));
+    // English for everyone, whatever the browser speaks, until Russian is chosen here or asked for with ?lang=ru.
+    setLang([asked.get("lang"), kept("lang")].find((to) => to in WORDS) ?? "en");
     sheet($("#lang"), $("#langs")); sheet($("#more"), $("#menu")); sheet($("#colors"), $("#palette"), true);
     $$("#langs button, #menu .other").forEach((el) => el.addEventListener("click", () => { setLang(el.value); keep("lang", lang); measure(); }));
     motionButtons.forEach((el) => el.addEventListener("click", () => { setMotion(!moving); keep("motion", moving ? 1 : 0); }));

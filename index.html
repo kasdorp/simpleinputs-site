@@ -1,17 +1,17 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://api.simpleinputs.app; font-src 'self'; connect-src 'self' https://api.simpleinputs.app https://raw.githubusercontent.com; form-action 'self'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SimpleInputs: оверлеи и разбор кругов для Le Mans Ultimate и iRacing</title>
-<meta name="description" content="Оверлеи поверх игры, разбор каждого круга и сетап под вас для Le Mans Ultimate и iRacing. Для Windows, бесплатно.">
+<title>SimpleInputs: overlays and lap analysis for Le Mans Ultimate and iRacing</title>
+<meta name="description" content="Overlays on top of the game, analysis of every lap and a setup made for you in Le Mans Ultimate and iRacing. For Windows, free.">
 <link rel="canonical" href="https://simpleinputs.app/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="SimpleInputs">
 <meta property="og:url" content="https://simpleinputs.app/">
-<meta property="og:title" content="SimpleInputs: оверлеи и разбор кругов для Le Mans Ultimate и iRacing">
-<meta property="og:description" content="Оверлеи поверх игры, разбор каждого круга и сетап под вас. Для Windows, бесплатно.">
+<meta property="og:title" content="SimpleInputs: overlays and lap analysis for Le Mans Ultimate and iRacing">
+<meta property="og:description" content="Overlays on top of the game, analysis of every lap and a setup made for you. For Windows, free.">
 <meta property="og:image" content="https://simpleinputs.app/img/share.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -19,22 +19,21 @@
 <meta name="theme-color" content="#06080c">
 <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=60">
+<link rel="stylesheet" href="style.css?v=61">
 <link rel="preload" href="cars/peugeot_9x8.bin?v=2" as="fetch" crossorigin>
 <link rel="preload" href="font/onest-latin.woff2?v=1" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="font/onest-cyrillic.woff2?v=1" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="font/quantico-bold-italic.woff2?v=1" as="font" type="font/woff2" crossorigin>
-<script src="track.js?v=60" defer></script>
-<script src="scene.js?v=60" defer></script>
-<script src="garage.js?v=60" defer></script>
-<script src="widgets.js?v=60" defer></script>
-<script src="account.js?v=60" defer></script>
-<script src="qr.js?v=60" defer></script>
-<script src="profile.js?v=60" defer></script>
-<script src="drive.js?v=60" defer></script>
+<script src="track.js?v=61" defer></script>
+<script src="scene.js?v=61" defer></script>
+<script src="garage.js?v=61" defer></script>
+<script src="widgets.js?v=61" defer></script>
+<script src="account.js?v=61" defer></script>
+<script src="qr.js?v=61" defer></script>
+<script src="profile.js?v=61" defer></script>
+<script src="drive.js?v=61" defer></script>
 </head>
 <body>
-<a class="skip" href="#overlays" data-en="Skip to content">К содержанию</a>
+<a class="skip" href="#overlays" data-ru="К содержанию">Skip to content</a>
 <canvas id="stage" aria-hidden="true"></canvas>
 
 <header class="bar">
@@ -43,35 +42,35 @@
   <div class="garland" aria-hidden="true"></div>
   <a class="brand" href="#start" data-go="0" aria-label="SimpleInputs"><img src="img/logo.png" width="40" height="40" alt=""><img class="duel" src="img/duel.svg?v=1" width="58" height="14" alt=""><span class="name">SimpleInputs</span><svg class="fir-small" viewBox="0 0 34 42" aria-hidden="true"><path fill="#5b3a26" d="M15 34h4v6h-4z"/><path fill="#1d6b48" d="M17 16 3 35q7 2.4 14 2.4z"/><path fill="#134a33" d="M17 16l14 19q-7 2.4-14 2.4z"/><path fill="#237a53" d="M17 10 6 26q5.5 2 11 2z"/><path fill="#17573c" d="M17 10l11 16q-5.5 2-11 2z"/><path fill="#2b8c60" d="M17 4 9 17q4 1.5 8 1.5z"/><path fill="#1c6646" d="M17 4l8 13q-4 1.5-8 1.5z"/><path class="wire" d="M12.5 13.5q5 3 10.5-.5M9 22.5q8 5 17-.8M6 31.5q11 6 23-.8"/><g class="lit"><circle cx="13" cy="14" r="1.5"/><circle cx="26" cy="21.7" r="1.5"/><circle cx="14" cy="25" r="1.5"/><circle cx="6.5" cy="31.7" r="1.6"/><circle cx="19.5" cy="34.6" r="1.6"/></g><g class="lit other"><circle cx="21" cy="14" r="1.5"/><circle cx="9.3" cy="22.7" r="1.5"/><circle cx="20.5" cy="24.8" r="1.5"/><circle cx="12.8" cy="34.2" r="1.6"/><circle cx="28" cy="31.2" r="1.6"/></g><path fill="#ffd88a" d="M17 0l1.3 2.9 3.1.3-2.3 2.1.7 3.1-2.8-1.6-2.8 1.6.7-3.1-2.3-2.1 3.1-.3z"/></svg></a>
   <nav>
-    <a href="#overlays" data-go="1" data-en="Overlays">Оверлеи</a>
-    <a href="#lap" data-go="2" data-en="Lap analysis">Разбор круга</a>
-    <a href="#setup" data-go="3" data-en="Setup">Сетап</a>
+    <a href="#overlays" data-go="1" data-ru="Оверлеи">Overlays</a>
+    <a href="#lap" data-go="2" data-ru="Разбор круга">Lap analysis</a>
+    <a href="#setup" data-go="3" data-ru="Сетап">Setup</a>
     <a href="#features" data-go="4">Features</a>
-    <a href="#plans" data-go="5" data-en="Plans">Планы</a>
+    <a href="#plans" data-go="5" data-ru="Планы">Plans</a>
   </nav>
   <div class="keys">
-    <a class="key square download" href="https://github.com/kasdorp/simpleinputs-downloads/releases/latest" title="Скачать для Windows" aria-label="Скачать для Windows" data-en-label="Download for Windows"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9M6 8.5l4 4 4-4M4 16.5h12"/></svg></a>
+    <a class="key square download" href="https://github.com/kasdorp/simpleinputs-downloads/releases/latest" title="Download for Windows" aria-label="Download for Windows" data-ru-label="Скачать для Windows"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9M6 8.5l4 4 4-4M4 16.5h12"/></svg></a>
     <div class="drop">
-      <button type="button" id="lang" class="key" aria-expanded="false" aria-controls="langs" aria-label="Язык" data-en-label="Language"><span>RU</span><svg class="caret" viewBox="0 0 8 5" aria-hidden="true"><path d="M0 0h8L4 5z"/></svg></button>
+      <button type="button" id="lang" class="key" aria-expanded="false" aria-controls="langs" aria-label="Language" data-ru-label="Язык"><span>EN</span><svg class="caret" viewBox="0 0 8 5" aria-hidden="true"><path d="M0 0h8L4 5z"/></svg></button>
       <div class="sheet" id="langs" hidden><button type="button" value="ru" lang="ru">Русский</button><button type="button" value="en" lang="en">English</button></div>
     </div>
-    <button type="button" id="enter" class="key"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path class="solid" d="M10 10a3.6 3.6 0 1 0 0-7.2 3.6 3.6 0 0 0 0 7.2zM3 17.2c0-3.2 3-5 7-5s7 1.8 7 5z"/></svg><span>Войти</span></button>
+    <button type="button" id="enter" class="key"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path class="solid" d="M10 10a3.6 3.6 0 1 0 0-7.2 3.6 3.6 0 0 0 0 7.2zM3 17.2c0-3.2 3-5 7-5s7 1.8 7 5z"/></svg><span>Sign in</span></button>
     <div class="drop">
-      <button type="button" id="more" class="key square" aria-expanded="false" aria-controls="menu" title="Меню" aria-label="Меню" data-en-label="Menu"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5.5h14M3 10h14M3 14.5h14"/></svg></button>
+      <button type="button" id="more" class="key square" aria-expanded="false" aria-controls="menu" title="Menu" aria-label="Menu" data-ru-label="Меню"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5.5h14M3 10h14M3 14.5h14"/></svg></button>
       <div class="sheet" id="menu" hidden>
         <div class="ways">
-          <a href="#overlays" data-go="1" data-en="Overlays">Оверлеи</a>
-          <a href="#lap" data-go="2" data-en="Lap analysis">Разбор круга</a>
-          <a href="#setup" data-go="3" data-en="Setup">Сетап</a>
+          <a href="#overlays" data-go="1" data-ru="Оверлеи">Overlays</a>
+          <a href="#lap" data-go="2" data-ru="Разбор круга">Lap analysis</a>
+          <a href="#setup" data-go="3" data-ru="Сетап">Setup</a>
           <a href="#features" data-go="4">Features</a>
-          <a href="#plans" data-go="5" data-en="Plans">Планы</a>
+          <a href="#plans" data-go="5" data-ru="Планы">Plans</a>
         </div>
-        <a class="download" href="https://github.com/kasdorp/simpleinputs-downloads/releases/latest" data-en="Download for Windows">Скачать для Windows</a>
+        <a class="download" href="https://github.com/kasdorp/simpleinputs-downloads/releases/latest" data-ru="Скачать для Windows">Download for Windows</a>
         <a href="https://t.me/simpleinputs">Telegram</a>
         <a href="https://boosty.to/simpleinputs">Boosty</a>
-        <a href="https://api.simpleinputs.app/privacy" data-en="Privacy">Конфиденциальность</a>
-        <button type="button" class="motion">Выключить анимацию</button>
-        <button type="button" class="other" value="en" lang="en">English</button>
+        <a href="https://api.simpleinputs.app/privacy" data-ru="Конфиденциальность">Privacy</a>
+        <button type="button" class="motion">Turn animation off</button>
+        <button type="button" class="other" value="ru" lang="ru">Русский</button>
       </div>
     </div>
   </div>
@@ -79,7 +78,7 @@
 
 <!-- The circuit is also the way about the page: a stop is a corner of it. -->
 <div class="map">
-  <svg viewBox="-54 -54 108 108" role="group" aria-label="Карта страницы" data-en-label="Map of the page">
+  <svg viewBox="-54 -54 108 108" role="group" aria-label="Map of the page" data-ru-label="Карта страницы">
     <path id="map-line"/>
     <g class="map-stop" role="link" tabindex="0"><circle class="reach" r="11"/><circle r="4.2"/></g>
     <g class="map-stop" role="link" tabindex="0"><circle class="reach" r="11"/><circle r="4.2"/></g>
@@ -89,20 +88,20 @@
     <g class="map-stop" role="link" tabindex="0"><circle class="reach" r="11"/><circle r="4.2"/></g>
     <circle id="map-car" r="6"/>
   </svg>
-  <span id="map-name">Старт</span>
+  <span id="map-name">Start</span>
 </div>
 
 <!-- The garage: which car the page is driven in. -->
 <div id="garage" role="dialog" aria-labelledby="garage-name" hidden>
   <div class="garage-head">
     <h2 id="garage-name" aria-live="polite"></h2>
-    <p><span id="garage-kind"></span><span class="hint" data-en="Drag the car to turn it">Потяните машину, чтобы повернуть</span></p>
+    <p><span id="garage-kind"></span><span class="hint" data-ru="Потяните машину, чтобы повернуть">Drag the car to turn it</span></p>
   </div>
   <div class="board">
     <div class="board-top">
-      <div class="kinds" role="group" aria-label="Класс" data-en-label="Class"><button type="button" value="Hypercar">Hypercar</button><button type="button" value="LMGT3">LMGT3</button></div>
-      <p class="problem" role="alert" data-en="The car did not load. Check the connection and press it again." hidden>Машина не загрузилась. Проверьте сеть и нажмите ещё раз.</p>
-      <button type="button" class="button small done" data-en="Done">Готово</button>
+      <div class="kinds" role="group" aria-label="Class" data-ru-label="Класс"><button type="button" value="Hypercar">Hypercar</button><button type="button" value="LMGT3">LMGT3</button></div>
+      <p class="problem" role="alert" data-ru="Машина не загрузилась. Проверьте сеть и нажмите ещё раз." hidden>The car did not load. Check the connection and press it again.</p>
+      <button type="button" class="button small done" data-ru="Готово">Done</button>
     </div>
     <div class="cars"></div>
   </div>
@@ -112,31 +111,31 @@
   <section class="stop hero" id="start">
     <div class="held">
       <div class="copy">
-        <h1 data-en="Overlays for sim racers">Оверлеи для симрейсеров</h1>
-        <p class="lead" data-en="Overlays on top of the race, an analysis of every lap and a setup made to suit you. For Le Mans Ultimate and iRacing.">Оверлеи поверх гонки, разбор каждого круга и сетап под вас. Для Le Mans Ultimate и iRacing.</p>
+        <h1 data-ru="Оверлеи для симрейсеров">Overlays for sim racers</h1>
+        <p class="lead" data-ru="Оверлеи поверх гонки, разбор каждого круга и сетап под вас. Для Le Mans Ultimate и iRacing.">Overlays on top of the race, an analysis of every lap and a setup made to suit you. For Le Mans Ultimate and iRacing.</p>
         <div class="act">
-          <a class="button download" href="https://github.com/kasdorp/simpleinputs-downloads/releases/latest"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9M6 8.5l4 4 4-4M4 16.5h12"/></svg><span data-en="Download for Windows">Скачать для Windows</span></a>
-          <p><span data-en="Free, version">Бесплатно, версия</span> <span class="version">4.4.0</span></p>
+          <a class="button download" href="https://github.com/kasdorp/simpleinputs-downloads/releases/latest"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9M6 8.5l4 4 4-4M4 16.5h12"/></svg><span data-ru="Скачать для Windows">Download for Windows</span></a>
+          <p><span data-ru="Бесплатно, версия">Free, version</span> <span class="version">4.4.0</span></p>
         </div>
       </div>
       <div class="mine">
-        <button type="button" id="change" class="button plain"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7h13M12.5 3.5L16 7l-3.5 3.5M17 13H4M7.5 9.5L4 13l3.5 3.5"/></svg><span data-en="Change car">Сменить машину</span></button>
+        <button type="button" id="change" class="button plain"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7h13M12.5 3.5L16 7l-3.5 3.5M17 13H4M7.5 9.5L4 13l3.5 3.5"/></svg><span data-ru="Сменить машину">Change car</span></button>
         <div class="drop">
           <button type="button" id="colors" class="button plain" aria-expanded="false" aria-controls="palette"><span>Colors</span><i class="wheel" aria-hidden="true"></i></button>
-          <div class="sheet swatches" id="palette" role="group" aria-label="Цвет вашей линии" data-en-label="Your line&#39;s colour" hidden>
-            <span data-en="Your line's colour">Цвет вашей линии</span>
-            <button type="button" value="#2b91ff" aria-pressed="true" aria-label="Синий" data-en-label="Blue"></button>
-            <button type="button" value="#12b5d8" aria-pressed="false" aria-label="Бирюзовый" data-en-label="Cyan"></button>
-            <button type="button" value="#22c55e" aria-pressed="false" aria-label="Зелёный" data-en-label="Green"></button>
-            <button type="button" value="#ffd21f" aria-pressed="false" aria-label="Жёлтый" data-en-label="Yellow"></button>
-            <button type="button" value="#ef3340" aria-pressed="false" aria-label="Красный" data-en-label="Red"></button>
-            <button type="button" value="#a855f7" aria-pressed="false" aria-label="Фиолетовый" data-en-label="Purple"></button>
+          <div class="sheet swatches" id="palette" role="group" aria-label="Your line&#39;s colour" data-ru-label="Цвет вашей линии" hidden>
+            <span data-ru="Цвет вашей линии">Your line's colour</span>
+            <button type="button" value="#2b91ff" aria-pressed="true" aria-label="Blue" data-ru-label="Синий"></button>
+            <button type="button" value="#12b5d8" aria-pressed="false" aria-label="Cyan" data-ru-label="Бирюзовый"></button>
+            <button type="button" value="#22c55e" aria-pressed="false" aria-label="Green" data-ru-label="Зелёный"></button>
+            <button type="button" value="#ffd21f" aria-pressed="false" aria-label="Yellow" data-ru-label="Жёлтый"></button>
+            <button type="button" value="#ef3340" aria-pressed="false" aria-label="Red" data-ru-label="Красный"></button>
+            <button type="button" value="#a855f7" aria-pressed="false" aria-label="Purple" data-ru-label="Фиолетовый"></button>
           </div>
         </div>
       </div>
       <div class="gantry">
         <div class="lamps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-        <span id="start-word">Крутите вниз</span>
+        <span id="start-word">Scroll down</span>
       </div>
     </div>
   </section>
@@ -144,8 +143,8 @@
   <section class="stop overlays" id="overlays">
     <div class="held">
       <div class="copy">
-        <h2 data-en="17 overlays on top of the race">17 оверлеев поверх гонки</h2>
-        <p data-en="Each has its own styles and settings. Press any of them.">У каждого свои стили и настройки. Нажмите на любой.</p>
+        <h2 data-ru="17 оверлеев поверх гонки">17 overlays on top of the race</h2>
+        <p data-ru="У каждого свои стили и настройки. Нажмите на любой.">Each has its own styles and settings. Press any of them.</p>
       </div>
       <div id="hud">
         <canvas data-ov="delta" tabindex="0" role="button"></canvas>
@@ -167,7 +166,7 @@
         <div data-ov="rating" tabindex="0" role="button" hidden></div>
       </div>
       <div id="tune" role="dialog" hidden></div>
-      <div class="chips" role="group" aria-label="Оверлеи" data-en-label="Overlays">
+      <div class="chips" role="group" aria-label="Overlays" data-ru-label="Оверлеи">
         <button type="button" data-for="inputs" aria-pressed="true">Inputs</button>
         <button type="button" data-for="delta" aria-pressed="true">Delta Bar</button>
         <button type="button" data-for="standings" aria-pressed="true">Standings</button>
@@ -192,17 +191,17 @@
   <section class="stop lap" id="lap">
     <div class="held">
       <div class="side">
-        <h2 data-en="Where the tenth went">Куда ушла десятая</h2>
-        <p data-en="Your lap beside a faster one, corner by corner. The line is red where you brake.">Ваш круг рядом с более быстрым, поворот за поворотом. Линия красная там, где вы тормозите.</p>
+        <h2 data-ru="Куда ушла десятая">Where the tenth went</h2>
+        <p data-ru="Ваш круг рядом с более быстрым, поворот за поворотом. Линия красная там, где вы тормозите.">Your lap beside a faster one, corner by corner. The line is red where you brake.</p>
         <div class="reads">
-          <p><b id="read-speed" class="yours">270</b><span data-en="you, km/h">вы, км/ч</span></p>
-          <p><b id="read-theirs" class="theirs">270</b><span data-en="faster lap">быстрый круг</span></p>
-          <p><b id="read-delta">+0.00</b><span data-en="lost here, s">потеря, с</span></p>
+          <p><b id="read-speed" class="yours">270</b><span data-ru="вы, км/ч">you, km/h</span></p>
+          <p><b id="read-theirs" class="theirs">270</b><span data-ru="быстрый круг">faster lap</span></p>
+          <p><b id="read-delta">+0.00</b><span data-ru="потеря, с">lost here, s</span></p>
         </div>
-        <canvas id="charts" role="img" aria-label="Скорость, газ и тормоз на двух кругах" data-en-label="Speed, throttle and brake of both laps"></canvas>
+        <canvas id="charts" role="img" aria-label="Speed, throttle and brake of both laps" data-ru-label="Скорость, газ и тормоз на двух кругах"></canvas>
         <ul class="facts">
-          <li data-en="Laps record themselves, in Le Mans Ultimate and iRacing">Круги записываются сами, в Le Mans Ultimate и iRacing</li>
-          <li data-en="Compare with your own, other drivers' or a .ibt and .ld file">Сравнение со своим кругом, чужим или файлом .ibt и .ld</li>
+          <li data-ru="Круги записываются сами, в Le Mans Ultimate и iRacing">Laps record themselves, in Le Mans Ultimate and iRacing</li>
+          <li data-ru="Сравнение со своим кругом, чужим или файлом .ibt и .ld">Compare with your own, other drivers' or a .ibt and .ld file</li>
         </ul>
       </div>
     </div>
@@ -211,18 +210,18 @@
   <section class="stop setup" id="setup">
     <div class="held">
       <div class="side">
-        <h2 data-en="A setup in plain words">Сетап простыми словами</h2>
-        <p data-en="Drive four or five laps in Le Mans Ultimate. The program says what to change in the garage.">Проедьте четыре-пять кругов в Le Mans Ultimate. Программа скажет, что поменять в гараже.</p>
+        <h2 data-ru="Сетап простыми словами">A setup in plain words</h2>
+        <p data-ru="Проедьте четыре-пять кругов в Le Mans Ultimate. Программа скажет, что поменять в гараже.">Drive four or five laps in Le Mans Ultimate. The program says what to change in the garage.</p>
         <div class="wishes">
-          <h3 data-en="How do you want it">Как вам удобнее</h3>
-          <div class="wish" data-wish="front" role="group" aria-label="Перед" data-en-label="Front"><span data-en="Front">Перед</span>
-            <div><button type="button" value="-1" aria-pressed="false" data-en="Calmer">Спокойнее</button><button type="button" value="0" aria-pressed="false" data-en="Normal">Обычный</button><button type="button" value="1" aria-pressed="true" data-en="Sharper">Острее</button></div></div>
-          <div class="wish" data-wish="rear" role="group" aria-label="Зад" data-en-label="Rear"><span data-en="Rear">Зад</span>
-            <div><button type="button" value="-1" aria-pressed="false" data-en="Looser">Свободнее</button><button type="button" value="0" aria-pressed="true" data-en="Normal">Обычный</button><button type="button" value="1" aria-pressed="false" data-en="Safer">Надёжнее</button></div></div>
+          <h3 data-ru="Как вам удобнее">How do you want it</h3>
+          <div class="wish" data-wish="front" role="group" aria-label="Front" data-ru-label="Перед"><span data-ru="Перед">Front</span>
+            <div><button type="button" value="-1" aria-pressed="false" data-ru="Спокойнее">Calmer</button><button type="button" value="0" aria-pressed="false" data-ru="Обычный">Normal</button><button type="button" value="1" aria-pressed="true" data-ru="Острее">Sharper</button></div></div>
+          <div class="wish" data-wish="rear" role="group" aria-label="Rear" data-ru-label="Зад"><span data-ru="Зад">Rear</span>
+            <div><button type="button" value="-1" aria-pressed="false" data-ru="Свободнее">Looser</button><button type="button" value="0" aria-pressed="true" data-ru="Обычный">Normal</button><button type="button" value="1" aria-pressed="false" data-ru="Надёжнее">Safer</button></div></div>
         </div>
-        <h3 data-en="What to change">Что поменять</h3>
+        <h3 data-ru="Что поменять">What to change</h3>
         <ul id="moves"></ul>
-        <button type="button" class="button plain" id="write" data-en="Write the setup to the garage">Записать сетап в гараж</button>
+        <button type="button" class="button plain" id="write" data-ru="Записать сетап в гараж">Write the setup to the garage</button>
         <p class="note" id="wrote" role="status"></p>
       </div>
     </div>
@@ -231,27 +230,27 @@
   <section class="stop features" id="features">
     <div class="held">
       <div class="copy">
-        <h2 data-en="Why SimpleInputs">Почему SimpleInputs</h2>
+        <h2 data-ru="Почему SimpleInputs">Why SimpleInputs</h2>
         <ul class="why">
-          <li><h3 data-en="One program for all of it">Всё в одной программе</h3><p data-en="Overlays, lap analysis, setup and statistics together.">Оверлеи, разбор круга, сетап и статистика вместе.</p></li>
-          <li><h3 data-en="Lap analysis in 3D">Разбор круга в 3D</h3><p data-en="A detailed 3D view, car models everyone knows, a clear and simple interface.">Детализированный 3D-вид, привычные всем модели машин, понятный и простой интерфейс.</p></li>
-          <li><h3 data-en="Overlays your way">Оверлеи под вас</h3><p data-en="17 widgets, each with its own styles, size and settings.">17 виджетов, у каждого свои стили, размер и настройки.</p></li>
-          <li><h3 data-en="Free has no end date">Free без срока</h3><p data-en="Six overlays, the dashboard and the Setup page work with no payment and no account.">Шесть оверлеев, дашборд и страница «Сетап» работают без оплаты и без аккаунта.</p></li>
-          <li><h3 data-en="Your laps stay with you">Круги остаются у вас</h3><p data-en="They are kept on your computer. Sharing them is up to you.">Они лежат на вашем компьютере. Делиться или нет, решаете вы.</p></li>
-          <li><h3 data-en="Drivers are heard">Слушаем пилотов</h3><p><span data-en="We listen to every idea and opinion. Have a suggestion? Write to us">Мы прислушиваемся к каждой идее и каждому мнению. Есть предложение? Напишите нам</span> <!--email_off--><a href="mailto:support@simpleinputs.app" data-en="by e-mail">на почту</a><!--/email_off--> <span data-en="or leave a comment under any post in">или оставьте комментарий под любым постом в</span> <a href="https://t.me/simpleinputs" data-en="our Telegram channel">Telegram-канале</a>.</p></li>
+          <li><h3 data-ru="Всё в одной программе">One program for all of it</h3><p data-ru="Оверлеи, разбор круга, сетап и статистика вместе.">Overlays, lap analysis, setup and statistics together.</p></li>
+          <li><h3 data-ru="Разбор круга в 3D">Lap analysis in 3D</h3><p data-ru="Детализированный 3D-вид, привычные всем модели машин, понятный и простой интерфейс.">A detailed 3D view, car models everyone knows, a clear and simple interface.</p></li>
+          <li><h3 data-ru="Оверлеи под вас">Overlays your way</h3><p data-ru="17 виджетов, у каждого свои стили, размер и настройки.">17 widgets, each with its own styles, size and settings.</p></li>
+          <li><h3 data-ru="Free без срока">Free has no end date</h3><p data-ru="Шесть оверлеев, дашборд и страница «Сетап» работают без оплаты и без аккаунта.">Six overlays, the dashboard and the Setup page work with no payment and no account.</p></li>
+          <li><h3 data-ru="Круги остаются у вас">Your laps stay with you</h3><p data-ru="Они лежат на вашем компьютере. Делиться или нет, решаете вы.">They are kept on your computer. Sharing them is up to you.</p></li>
+          <li><h3 data-ru="Слушаем пилотов">Drivers are heard</h3><p><span data-ru="Мы прислушиваемся к каждой идее и каждому мнению. Есть предложение? Напишите нам">We listen to every idea and opinion. Have a suggestion? Write to us</span> <!--email_off--><a href="mailto:support@simpleinputs.app" data-ru="на почту">by e-mail</a><!--/email_off--> <span data-ru="или оставьте комментарий под любым постом в">or leave a comment under any post in</span> <a href="https://t.me/simpleinputs" data-ru="Telegram-канале">our Telegram channel</a>.</p></li>
         </ul>
       </div>
       <!-- What there is and what is to come, as one road: driven up to the car, dashed after it. -->
       <div class="route">
         <div class="now">
-          <h3 data-en="Works today">Уже работает</h3>
+          <h3 data-ru="Уже работает">Works today</h3>
           <ul><li>Le Mans Ultimate</li><li>iRacing</li></ul>
         </div>
         <div class="next">
-          <h3 data-en="Planned">В планах</h3>
-          <ul><li data-en="VR headsets">Поддержка VR</li><li>Assetto Corsa EVO</li><li>Assetto Corsa Competizione</li><li>Assetto Corsa</li><li>Assetto Corsa Rally</li><li>rFactor 2</li><li data-en="and more">и не только</li></ul>
+          <h3 data-ru="В планах">Planned</h3>
+          <ul><li data-ru="Поддержка VR">VR headsets</li><li>Assetto Corsa EVO</li><li>Assetto Corsa Competizione</li><li>Assetto Corsa</li><li>Assetto Corsa Rally</li><li>rFactor 2</li><li data-ru="и не только">and more</li></ul>
         </div>
-        <p data-en="The order and the dates are not set yet.">Порядок и сроки пока не назначены.</p>
+        <p data-ru="Порядок и сроки пока не назначены.">The order and the dates are not set yet.</p>
       </div>
     </div>
   </section>
@@ -259,46 +258,46 @@
   <section class="stop finish" id="plans">
     <div class="held">
       <div class="copy">
-        <h2 data-en="What Pro adds">Что открывает Pro</h2>
+        <h2 data-ru="Что открывает Pro">What Pro adds</h2>
       </div>
       <div class="plans">
         <article>
           <h3>Free</h3>
-          <p class="price"><b data-en="€0">0 ₽</b> <span data-en="for good">навсегда</span></p>
+          <p class="price"><b data-ru="0 ₽">€0</b> <span data-ru="навсегда">for good</span></p>
           <ul>
-            <li data-en="Inputs Telemetry, Track Map, RPM Panel, Flags, Damage and Fuel in their basic styles">Inputs Telemetry, Track Map, RPM Panel, Flags, Damage и Fuel в базовых стилях</li>
-            <li data-en="Every session and lap on the dashboard">Дашборд со всеми сессиями и кругами</li>
-            <li data-en="Setup page and statistics">Страница «Сетап» и статистика</li>
+            <li data-ru="Inputs Telemetry, Track Map, RPM Panel, Flags, Damage и Fuel в базовых стилях">Inputs Telemetry, Track Map, RPM Panel, Flags, Damage and Fuel in their basic styles</li>
+            <li data-ru="Дашборд со всеми сессиями и кругами">Every session and lap on the dashboard</li>
+            <li data-ru="Страница «Сетап» и статистика">Setup page and statistics</li>
           </ul>
-          <a class="button plain download" href="https://github.com/kasdorp/simpleinputs-downloads/releases/latest"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9M6 8.5l4 4 4-4M4 16.5h12"/></svg><span data-en="Download">Скачать</span></a>
+          <a class="button plain download" href="https://github.com/kasdorp/simpleinputs-downloads/releases/latest"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9M6 8.5l4 4 4-4M4 16.5h12"/></svg><span data-ru="Скачать">Download</span></a>
         </article>
         <article class="pro">
           <h3>Pro</h3>
-          <p class="price"><b data-en="€1.39">130 ₽</b> <s data-en="€1.98">185 ₽</s> <span data-en="a month">в месяц</span></p>
-          <p class="year"><span data-en="or €11.84 a year">или 1110 ₽ в год</span></p>
+          <p class="price"><b data-ru="130 ₽">€1.39</b> <s data-ru="185 ₽">€1.98</s> <span data-ru="в месяц">a month</span></p>
+          <p class="year"><span data-ru="или 1110 ₽ в год">or €11.84 a year</span></p>
           <ul>
-            <li data-en="All 17 overlays and every style">Все 17 оверлеев и все стили</li>
-            <li data-en="Lap analysis, from above and in 3D">Разбор кругов, сверху и в 3D</li>
-            <li data-en="The fastest laps on your car and circuit">Самые быстрые круги на вашей машине и трассе</li>
-            <li data-en=".ibt and .ld files">Файлы .ibt и .ld</li>
+            <li data-ru="Все 17 оверлеев и все стили">All 17 overlays and every style</li>
+            <li data-ru="Разбор кругов, сверху и в 3D">Lap analysis, from above and in 3D</li>
+            <li data-ru="Самые быстрые круги на вашей машине и трассе">The fastest laps on your car and circuit</li>
+            <li data-ru="Файлы .ibt и .ld">.ibt and .ld files</li>
           </ul>
-          <a class="button" href="https://boosty.to/simpleinputs" data-en="Subscribe on Boosty">Оформить на Boosty</a>
+          <a class="button" href="https://boosty.to/simpleinputs" data-ru="Оформить на Boosty">Subscribe on Boosty</a>
         </article>
         <article>
           <h3>Lifetime</h3>
-          <p class="price"><b data-en="€18.09">1690 ₽</b> <s data-en="€25.79">2410 ₽</s> <span data-en="once">один раз</span></p>
+          <p class="price"><b data-ru="1690 ₽">€18.09</b> <s data-ru="2410 ₽">€25.79</s> <span data-ru="один раз">once</span></p>
           <ul>
-            <li data-en="Everything in Pro, with no renewals">Всё из Pro, без продлений</li>
-            <li data-en="Everything still to come">Всё, что появится дальше</li>
+            <li data-ru="Всё из Pro, без продлений">Everything in Pro, with no renewals</li>
+            <li data-ru="Всё, что появится дальше">Everything still to come</li>
           </ul>
-          <a class="button plain" href="https://boosty.to/simpleinputs/bundle/e6785d6c-efbf-4468-84a2-8f19734d2a7d" data-en="Buy on Boosty">Купить на Boosty</a>
+          <a class="button plain" href="https://boosty.to/simpleinputs/bundle/e6785d6c-efbf-4468-84a2-8f19734d2a7d" data-ru="Купить на Boosty">Buy on Boosty</a>
         </article>
       </div>
-      <p class="until"><span data-en="The struck-through prices start on 28 March 2027. Boosty charges in euros. Before you pay,">Зачёркнутые цены начнут действовать 28 марта 2027 года. Boosty списывает в евро. До оплаты</span> <button type="button" data-account="links" data-en="link Telegram to your account">привяжите Telegram к аккаунту</button><span data-en=": Pro then turns on by itself.">, и Pro включится сам.</span></p>
+      <p class="until"><span data-ru="Зачёркнутые цены начнут действовать 28 марта 2027 года. Boosty списывает в евро. До оплаты">The struck-through prices start on 28 March 2027. Boosty charges in euros. Before you pay,</span> <button type="button" data-account="links" data-ru="привяжите Telegram к аккаунту">link Telegram to your account</button><span data-ru=", и Pro включится сам.">: Pro then turns on by itself.</span></p>
     </div>
     <footer>
-      <p><span>SimpleInputs <span class="version">4.4.0</span></span> <a href="https://t.me/simpleinputs">Telegram</a> <a href="https://api.simpleinputs.app/privacy" data-en="Privacy">Конфиденциальность</a> <button type="button" class="motion">Выключить анимацию</button></p>
-      <p class="legal" data-en="Not affiliated with Motorsport Games, Studio 397, iRacing.com Motorsport Simulations or KUNOS Simulazioni. The names of the games and the cars belong to their owners. Drivers in the pictures are made up.">Не связан с Motorsport Games, Studio 397, iRacing.com Motorsport Simulations и KUNOS Simulazioni. Названия игр и машин принадлежат их владельцам. Пилоты на картинках выдуманы.</p>
+      <p><span>SimpleInputs <span class="version">4.4.0</span></span> <a href="https://t.me/simpleinputs">Telegram</a> <a href="https://api.simpleinputs.app/privacy" data-ru="Конфиденциальность">Privacy</a> <button type="button" class="motion">Turn animation off</button></p>
+      <p class="legal" data-ru="Не связан с Motorsport Games, Studio 397, iRacing.com Motorsport Simulations и KUNOS Simulazioni. Названия игр и машин принадлежат их владельцам. Пилоты на картинках выдуманы.">Not affiliated with Motorsport Games, Studio 397, iRacing.com Motorsport Simulations or KUNOS Simulazioni. The names of the games and the cars belong to their owners. Drivers in the pictures are made up.</p>
     </footer>
   </section>
 </main>

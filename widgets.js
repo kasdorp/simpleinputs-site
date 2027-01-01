@@ -151,7 +151,7 @@
 
   function open({ wide, still }) {
     const hud = $("#hud"), stop = hud.parentElement, tune = $("#tune");
-    let lang = "ru", chosen = null;
+    let lang = "en", chosen = null;
     const all = {};
 
     function show(w, on) {
