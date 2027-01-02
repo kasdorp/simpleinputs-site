@@ -41,6 +41,8 @@
     sectors: { back: 72, options: [flip("t", "Время круга", "Lap time", false), flip("d", "Разница", "Difference")] },
     cuts: { back: 72, options: [flip("p", "Точки", "Dots")] },
     rating: { back: 70, options: [pick("Имя", "Name", [["full", "Demo Driver", "Demo Driver"], ["initial", "D.Driver", "D.Driver"]])] },
+    // Its sky is the visitor's own, as it is in the program.
+    clock: { look: () => { const h = new Date().getHours(); return h >= 8 && h < 17 ? "day" : h >= 6 && h < 20 ? "dusk" : "night"; }, options: [flip("d", "Дата", "Date"), pick("Формат", "Format", [["24", "24 ч", "24 h"], ["12", "12 ч", "12 h"]])] },
   };
   const SAY = {
     ru: { size: "Размер", back: "Фон", close: "Закрыть", tune: "Настроить", style: "Стиль" },
@@ -297,7 +299,7 @@
       const key = chip.dataset.for, about = TABLE[key];
       const w = all[key] = {
         key, about, chip, name: chip.textContent, el: $(`[data-ov="${key}"]`),
-        style: about.styles?.[0][0], values: about.options.map((o) => o.at), size: 100, back: about.back, turn: 0,
+        style: about.styles?.[0][0] ?? about.look?.(), values: about.options.map((o) => o.at), size: 100, back: about.back, turn: 0,
       };
       // On a phone the big ones would hide the car.
       if (!wide() && ["standings", "radar", "fuel"].includes(key)) chip.setAttribute("aria-pressed", "false");

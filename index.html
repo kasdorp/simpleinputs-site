@@ -19,18 +19,18 @@
 <meta name="theme-color" content="#06080c">
 <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=64">
+<link rel="stylesheet" href="style.css?v=65">
 <link rel="preload" href="cars/peugeot_9x8.bin?v=2" as="fetch" crossorigin>
 <link rel="preload" href="font/onest-latin.woff2?v=1" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="font/quantico-bold-italic.woff2?v=1" as="font" type="font/woff2" crossorigin>
-<script src="track.js?v=64" defer></script>
-<script src="scene.js?v=64" defer></script>
-<script src="garage.js?v=64" defer></script>
-<script src="widgets.js?v=64" defer></script>
-<script src="account.js?v=64" defer></script>
-<script src="qr.js?v=64" defer></script>
-<script src="profile.js?v=64" defer></script>
-<script src="drive.js?v=64" defer></script>
+<script src="track.js?v=65" defer></script>
+<script src="scene.js?v=65" defer></script>
+<script src="garage.js?v=65" defer></script>
+<script src="widgets.js?v=65" defer></script>
+<script src="account.js?v=65" defer></script>
+<script src="qr.js?v=65" defer></script>
+<script src="profile.js?v=65" defer></script>
+<script src="drive.js?v=65" defer></script>
 </head>
 <body>
 <a class="skip" href="#overlays" data-ru="К содержанию">Skip to content</a>
@@ -143,7 +143,7 @@
   <section class="stop overlays" id="overlays">
     <div class="held">
       <div class="copy">
-        <h2 data-ru="17 оверлеев поверх гонки">17 overlays on top of the race</h2>
+        <h2 data-ru="18 оверлеев поверх гонки">18 overlays on top of the race</h2>
         <p data-ru="У каждого свои стили и настройки. Нажмите на любой.">Each has its own styles and settings. Press any of them.</p>
       </div>
       <div id="hud">
@@ -164,6 +164,7 @@
         <div data-ov="sectors" tabindex="0" role="button" hidden></div>
         <div data-ov="cuts" tabindex="0" role="button" hidden></div>
         <div data-ov="rating" tabindex="0" role="button" hidden></div>
+        <div data-ov="clock" tabindex="0" role="button" hidden></div>
       </div>
       <div id="tune" role="dialog" hidden></div>
       <div class="chips" role="group" aria-label="Overlays" data-ru-label="Оверлеи">
@@ -184,6 +185,7 @@
         <button type="button" data-for="sectors" aria-pressed="false">Sector Time</button>
         <button type="button" data-for="cuts" aria-pressed="false">Cuts</button>
         <button type="button" data-for="rating" aria-pressed="false">My Rating</button>
+        <button type="button" data-for="clock" aria-pressed="false">Clock</button>
       </div>
     </div>
   </section>
@@ -234,8 +236,8 @@
         <ul class="why">
           <li><h3 data-ru="Всё в одной программе">One program for all of it</h3><p data-ru="Оверлеи, разбор круга, сетап и статистика вместе.">Overlays, lap analysis, setup and statistics together.</p></li>
           <li><h3 data-ru="Разбор круга в 3D">Lap analysis in 3D</h3><p data-ru="Детализированный 3D-вид, привычные всем модели машин, понятный и простой интерфейс.">A detailed 3D view, car models everyone knows, a clear and simple interface.</p></li>
-          <li><h3 data-ru="Оверлеи под вас">Overlays your way</h3><p data-ru="17 виджетов, у каждого свои стили, размер и настройки.">17 widgets, each with its own styles, size and settings.</p></li>
-          <li><h3 data-ru="Free без срока">Free has no end date</h3><p data-ru="Шесть оверлеев, дашборд и страница «Сетап» работают без оплаты и без аккаунта.">Six overlays, the dashboard and the Setup page work with no payment and no account.</p></li>
+          <li><h3 data-ru="Оверлеи под вас">Overlays your way</h3><p data-ru="18 виджетов, у каждого свои стили, размер и настройки.">18 widgets, each with its own styles, size and settings.</p></li>
+          <li><h3 data-ru="Free без срока">Free has no end date</h3><p data-ru="Семь оверлеев, дашборд и страница «Сетап» работают без оплаты и без аккаунта.">Seven overlays, the dashboard and the Setup page work with no payment and no account.</p></li>
           <li><h3 data-ru="Круги остаются у вас">Your laps stay with you</h3><p data-ru="Они лежат на вашем компьютере. Делиться или нет, решаете вы.">They are kept on your computer. Sharing them is up to you.</p></li>
           <li><h3 data-ru="Слушаем пилотов">Drivers are heard</h3><p><span data-ru="Мы прислушиваемся к каждой идее и каждому мнению. Есть предложение? Напишите нам">We listen to every idea and opinion. Have a suggestion? Write to us</span> <!--email_off--><a href="mailto:support@simpleinputs.app" data-ru="на почту">by e-mail</a><!--/email_off--> <span data-ru="или оставьте комментарий под любым постом в">or leave a comment under any post in</span> <a href="https://t.me/simpleinputs" data-ru="Telegram-канале">our Telegram channel</a>.</p></li>
         </ul>
@@ -266,7 +268,7 @@
           <h3>Free</h3>
           <p class="price"><b data-ru="0 ₽">€0</b> <span data-ru="навсегда">for good</span></p>
           <ul>
-            <li data-ru="Inputs Telemetry, Track Map, RPM Panel, Flags, Damage и Fuel в базовых стилях">Inputs Telemetry, Track Map, RPM Panel, Flags, Damage and Fuel in their basic styles</li>
+            <li data-ru="Inputs Telemetry, Track Map, RPM Panel, Flags, Damage, Fuel и Clock в базовых стилях">Inputs Telemetry, Track Map, RPM Panel, Flags, Damage, Fuel and Clock in their basic styles</li>
             <li data-ru="Дашборд со всеми сессиями и кругами">Every session and lap on the dashboard</li>
             <li data-ru="Страница «Сетап» и статистика">Setup page and statistics</li>
           </ul>
@@ -277,7 +279,7 @@
           <p class="price"><b data-ru="130 ₽">€1.39</b> <s data-ru="185 ₽">€1.98</s> <span data-ru="в месяц">a month</span></p>
           <p class="year"><span data-ru="или 1110 ₽ в год">or €11.84 a year</span></p>
           <ul>
-            <li data-ru="Все 17 оверлеев и все стили">All 17 overlays and every style</li>
+            <li data-ru="Все 18 оверлеев и все стили">All 18 overlays and every style</li>
             <li data-ru="Разбор кругов, сверху и в 3D">Lap analysis, from above and in 3D</li>
             <li data-ru="Самые быстрые круги на вашей машине и трассе">The fastest laps on your car and circuit</li>
             <li data-ru="Файлы .ibt и .ld">.ibt and .ld files</li>

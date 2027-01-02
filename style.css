@@ -242,6 +242,7 @@ h3 { font-size: 17px; font-weight: 700; }
 [data-ov="flags"] { top: 72px; }
 [data-ov="sectors"] { top: 144px; }
 [data-ov="rating"] { top: 228px; }
+[data-ov="clock"] { left: 372px; bottom: 420px; }
 [data-ov="overtakes"] { top: 264px; }
 [data-ov="lockup"] { bottom: 124px; }
 
@@ -486,7 +487,9 @@ html.inside { overflow-y: scroll; }
 @media (max-width: 1500px) { .bar nav { gap: 28px; } #enter { max-width: 164px; } }
 /* No room beside the lamps: the colours are in the garage as well. */
 /* The chips take three rows here. */
-@media (max-width: 1240px) and (min-width: 901px) and (min-aspect-ratio: 105/100) { #hud { bottom: 144px; } }
+@media (max-width: 1279px) and (min-width: 901px) and (min-aspect-ratio: 105/100) { #hud { bottom: 144px; } }
+/* On a low screen the clock would stand on the heading. */
+@media (max-height: 860px) and (min-width: 601px) { [data-ov="clock"] { left: 55%; top: 200px; bottom: auto; translate: -50% 0; } }
 @media (max-width: 1060px) { .wish button { min-width: 0; padding-inline: 10px; } }
 /* No room for the car beside the account. */
 @media (max-width: 1240px) { .inside #stage { display: none; } #profile { background: none; } }
@@ -620,7 +623,8 @@ html.inside { overflow-y: scroll; }
   .overlays .copy p { margin-top: 8px; }
   #hud { inset: 220px 16px 152px; }
   #hud > * { --k: 0.8; max-width: 100%; }
-  :is([data-ov="inputs"], [data-ov="delta"], [data-ov="flags"], [data-ov="sectors"], [data-ov="rating"], [data-ov="overtakes"], [data-ov="lockup"]) { left: 50%; }
+  :is([data-ov="inputs"], [data-ov="delta"], [data-ov="flags"], [data-ov="sectors"], [data-ov="rating"], [data-ov="overtakes"], [data-ov="lockup"], [data-ov="clock"]) { left: 50%; }
+  [data-ov="clock"] { bottom: 176px; translate: -50% 0; }
   [data-ov="standings"] { --k: 0.62; top: 64px; }
   [data-ov="radar"] { right: 0; bottom: 112px; }
   [data-ov="fuel"] { bottom: 112px; }
