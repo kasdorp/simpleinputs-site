@@ -20,13 +20,13 @@
 
   const WORDS = {
     ru: {
-      road: ["ОВЕРЛЕИ", "КРУГ", "СЕТАП", "FEATURES", "ФИНИШ"], wish: "С Новым годом", kmh: "км/ч", stops: ["Старт", "Оверлеи", "Круг", "Сетап", "Features", "Финиш"],
+      road: ["ОВЕРЛЕИ", "КРУГ", "СЕТАП", "О ПРОГРАММЕ", "ФИНИШ"], wish: "С Новым годом", kmh: "км/ч", stops: ["Старт", "Оверлеи", "Круг", "Сетап", "О программе", "Финиш"],
       start: ["Крутите вниз", "Огни горят", "Поехали"], motion: ["Включить анимацию", "Выключить анимацию"], lanes: ["Скорость", "Газ", "Тормоз"],
       nothing: "Ничего: машина в порядке.", wrote: "В программе здесь появится новый файл сетапа. Ваш останется.",
       title: "SimpleInputs: оверлеи и разбор кругов для Le Mans Ultimate и iRacing",
     },
     en: {
-      road: ["OVERLAYS", "LAP", "SETUP", "FEATURES", "FINISH"], wish: "Happy New Year", kmh: "km/h", stops: ["Start", "Overlays", "Lap", "Setup", "Features", "Finish"],
+      road: ["OVERLAYS", "LAP", "SETUP", "ABOUT", "FINISH"], wish: "Happy New Year", kmh: "km/h", stops: ["Start", "Overlays", "Lap", "Setup", "About", "Finish"],
       start: ["Scroll down", "Lights on", "Go"], motion: ["Turn animation on", "Turn animation off"], lanes: ["Speed", "Throttle", "Brake"],
       nothing: "Nothing: the car is fine.", wrote: "In the program a new setup file appears here. Yours stays.",
       title: "SimpleInputs: overlays and lap analysis for Le Mans Ultimate and iRacing",

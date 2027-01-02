@@ -316,7 +316,7 @@ h3 { font-size: 17px; font-weight: 700; }
 .held .note { margin-top: 12px; font-size: 15px; }
 .note:empty { display: none; }
 
-/* ---------- Features ---------- */
+/* ---------- About ---------- */
 
 .features .held::before { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 56%, var(--night) 88%), linear-gradient(90deg, rgba(6, 8, 12, 0.94) 40%, transparent 66%); }
 .features .copy { position: absolute; left: var(--edge); top: 132px; width: min(44vw, 820px); }
@@ -325,7 +325,8 @@ h3 { font-size: 17px; font-weight: 700; }
 .why a { color: var(--text); white-space: nowrap; text-underline-offset: 4px; text-decoration-color: rgba(255, 255, 255, 0.35); transition: text-decoration-color var(--quick); }
 .why a:hover { text-decoration-color: currentColor; }
 .held .why p { margin-top: 6px; font-size: 16px; line-height: 1.5; }
-.route { position: absolute; left: var(--edge); right: calc(var(--edge) + 176px); bottom: 36px; display: grid; grid-template-columns: 2fr 7fr; max-width: 1480px; }
+.route { position: absolute; left: var(--edge); right: calc(var(--edge) + 204px); bottom: 36px; display: grid; grid-template-columns: 2fr 7fr; max-width: 1480px; }
+.held .route h2 { grid-column: 1 / -1; margin-bottom: 20px; font-size: 28px; }
 .route h3 { font-size: 15px; font-weight: 400; color: var(--dim); }
 .route ul { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin-top: 14px; }
 .route li { --road: linear-gradient(var(--line), var(--line)); position: relative; padding: 24px 12px 0 0; font-weight: 600; font-size: 15px; line-height: 1.25; background: var(--road) 0 6px / 100% 2px no-repeat; }
@@ -532,6 +533,7 @@ html.inside { overflow-y: scroll; }
   .why { gap: 10px 28px; margin-top: 16px; } .why h3 { font-size: 17px; }
   .held .why p { font-size: 13px; line-height: 20px; }
 }
+@media (max-width: 1000px) and (min-aspect-ratio: 105/100) { .route li { font-size: 13px; padding-right: 8px; } }
 
 @media (max-height: 800px) and (min-aspect-ratio: 105/100) {
   html { font-size: 15px; }
@@ -542,7 +544,7 @@ html.inside { overflow-y: scroll; }
   .features .copy { top: 84px; }
   .why { gap: 12px 28px; margin-top: 16px; } .why h3 { font-size: 17px; }
   .held .why p { margin-top: 2px; font-size: 15px; }
-  .route { bottom: 20px; } .route ul { margin-top: 10px; } .route li { padding-top: 20px; }
+  .route { bottom: 20px; } .held .route h2 { margin-bottom: 10px; font-size: 22px; } .route ul { margin-top: 10px; } .route li { padding-top: 20px; }
   .held .route p { margin-top: 10px; }
   h1 { font-size: min(5.7vw, 10.4vh); }
   .hero .held .lead { margin-top: 16px; }
@@ -571,6 +573,17 @@ html.inside { overflow-y: scroll; }
 }
 
 @media (max-height: 710px) and (min-aspect-ratio: 105/100) { #charts { height: 21vh; } }
+/* The reasons stand three in a row, so that they end above the roadmap. */
+@media (max-height: 740px) and (min-aspect-ratio: 105/100) {
+  .features .copy { top: 76px; width: 66vw; }
+  .why { grid-template-columns: repeat(3, 1fr); gap: 12px 24px; }
+  .held .why p { font-size: 14px; line-height: 20px; }
+  .features .held::before { background: linear-gradient(transparent 56%, var(--night) 88%), linear-gradient(90deg, rgba(6, 8, 12, 0.94) 60%, transparent 86%); }
+}
+@media (max-height: 640px) and (min-aspect-ratio: 105/100) {
+  .features h2 { font-size: 24px; } .held .route h2 { font-size: 18px; margin-bottom: 6px; } .why { margin-top: 10px; gap: 8px 24px; }
+  .held .route p { margin-top: 6px; } .route { bottom: 12px; }
+}
 
 /* ---------- Narrow screens: the car above, the words below ---------- */
 
